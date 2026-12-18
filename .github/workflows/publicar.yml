@@ -86,6 +86,7 @@ jobs:
           tem_base="false"
           if [ -f imagens/liga-base/Dockerfile ]; then tem_base="true"; fi
           tem_momento="false"
+          if [ -f momento/Dockerfile ]; then tem_momento="true"; fi
           for df in momento/*/Dockerfile; do
             if [ -e "$df" ]; then tem_momento="true"; fi
           done
