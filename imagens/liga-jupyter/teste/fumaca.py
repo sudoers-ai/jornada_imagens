@@ -18,6 +18,7 @@ ESPERADO = {
     "statsmodels": ("statsmodels", "0.14.4"),
     "deltalake": ("deltalake", "1.1.4"),
     "mlflow": ("mlflow", "3.18.0"),
+    "skops": ("skops", "0.16.0"),
 }
 
 from importlib.metadata import version as _ver
@@ -40,6 +41,22 @@ for pacote, (modulo, esperada) in ESPERADO.items():
         falhas.append(f"{pacote}: esperado {esperada}, achado {achada}")
     else:
         print(f"ok {pacote}=={achada}")
+
+# ruff e ferramenta de linha de comando (lint do "make ci" do curso de MLOps):
+# confere a versao pela CLI, nao por import.
+import subprocess  # noqa: E402
+
+try:
+    _saida = subprocess.run(
+        ["ruff", "--version"], capture_output=True, text=True, check=True
+    ).stdout.strip()
+except Exception as e:  # noqa: BLE001
+    falhas.append(f"ruff: nao executa ({e})")
+else:
+    if "0.17.7" not in _saida:
+        falhas.append(f"ruff: esperado 0.17.7, veio {_saida!r}")
+    else:
+        print(f"ok {_saida}")
 
 if falhas:
     print("\nFALHAS:")

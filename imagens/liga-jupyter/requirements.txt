@@ -25,3 +25,9 @@ deltalake==1.1.4
 
 # Ciclo de vida do modelo (versão dos cursos ml e mlops)
 mlflow==3.18.0
+
+# Curso de MLOps: skops salva/carrega o modelo (sem ele o curso nao treina nem
+# serve) e ruff e o lint do "make ci". skops 0.16.0 ja resolvia transitivo pelo
+# mlflow; fixado aqui para nao escapar. ruff nao e dependencia de ninguem.
+skops==0.16.0
+ruff==0.17.7
