@@ -1,0 +1,44 @@
+name: conferir
+
+# Conferencia leve em todo pull request e push no main: lint dos Dockerfiles,
+# contrato da familia (FAMILIA, nada de latest) e sentinela dos momentos.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint-dockerfiles:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: hadolint em cada Dockerfile
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t dfs < <(find imagens momento -name Dockerfile 2>/dev/null | sort)
+          if [ ${#dfs[@]} -eq 0 ]; then
+            echo "nenhum Dockerfile para lint"
+            exit 0
+          fi
+          # monta o repo para o hadolint achar o .hadolint.yaml na raiz
+          docker run --rm -v "$PWD":/repo -w /repo hadolint/hadolint:2.12.0 hadolint "${dfs[@]}"
+
+  contrato-familia:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sentinela do contrato da familia
+        shell: bash
+        run: bash .github/sentinela-familia.sh
+
+  sentinela-momentos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Momentos publicados sao imutaveis
+        shell: bash
+        run: bash .github/sentinela-momentos.sh

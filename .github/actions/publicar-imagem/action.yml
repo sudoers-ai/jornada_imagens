@@ -1,0 +1,65 @@
+name: Publicar imagem da familia
+description: Constroi e publica uma imagem no ghcr, recusando tag ja publicada, e roda a prova de fumaca.
+inputs:
+  contexto:
+    description: Pasta com o Dockerfile (ex. imagens/liga-python)
+    required: true
+  nome:
+    description: Nome da imagem (ex. liga-python)
+    required: true
+  tag:
+    description: Tag do ciclo (ex. 2027.1)
+    required: true
+  plataformas:
+    description: Plataformas de build (ex. linux/amd64 ou linux/amd64,linux/arm64)
+    required: false
+    default: linux/amd64
+  build-args:
+    description: build-args extras, um por linha
+    required: false
+    default: ""
+  testar:
+    description: Rodar o make testar depois de publicar
+    required: false
+    default: "true"
+  ghcr-token:
+    description: Token com permissao de escrita em packages
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: QEMU (para arm64)
+      uses: docker/setup-qemu-action@v3
+    - name: Buildx
+      uses: docker/setup-buildx-action@v3
+    - name: Entrar no ghcr
+      uses: docker/login-action@v3
+      with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ inputs.ghcr-token }}
+    - name: Recusar tag ja publicada
+      shell: bash
+      run: |
+        ref="ghcr.io/sudoers-ai/${{ inputs.nome }}:${{ inputs.tag }}"
+        if docker manifest inspect "$ref" >/dev/null 2>&1; then
+          echo "::error::$ref ja existe no registro; uma tag publicada nunca e sobrescrita"
+          exit 1
+        fi
+        echo "ok: $ref ainda nao existe"
+    - name: Construir e publicar
+      uses: docker/build-push-action@v6
+      with:
+        context: ${{ inputs.contexto }}
+        platforms: ${{ inputs.plataformas }}
+        push: true
+        tags: ghcr.io/sudoers-ai/${{ inputs.nome }}:${{ inputs.tag }}
+        build-args: ${{ inputs.build-args }}
+        labels: org.opencontainers.image.source=https://github.com/sudoers-ai/jornada_imagens
+        cache-from: type=gha,scope=${{ inputs.nome }}
+        cache-to: type=gha,mode=max,scope=${{ inputs.nome }}
+        provenance: false
+    - name: Prova de fumaca
+      if: ${{ inputs.testar == 'true' }}
+      shell: bash
+      run: make -C "${{ inputs.contexto }}" testar TAG="${{ inputs.tag }}"

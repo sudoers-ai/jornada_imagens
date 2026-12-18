@@ -1,0 +1,5 @@
+# Momentos da Liga ja publicados, um por linha: "<nome> <sha256>".
+# O <sha256> e o sha256 dos sha256 de cada arquivo de momento/<nome>/, ordenados
+# pelo caminho (ver .github/sentinela-momentos.sh). Uma vez listado, o momento e
+# imutavel: a sentinela reprova qualquer mudanca de byte.
+# Vazio por enquanto; o ramo dos momentos (momento/) acrescenta as linhas.

@@ -1,0 +1,8 @@
+# Lint dos Dockerfiles da familia.
+ignored:
+  # O projeto nao fixa versao de pacote apt (segue o estilo da liga-python,
+  # que instala tzdata sem fixar). A reprodutibilidade vem da base travada.
+  - DL3008
+  # A liga-ollama sobe e desliga um servidor Ollama DENTRO do build, de
+  # proposito, para embutir os modelos.
+  - DL3001

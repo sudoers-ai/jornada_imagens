@@ -1,0 +1,270 @@
+name: publicar
+
+# Publica a familia de imagens de um ciclo (ex. 2027.1, 2027.1.1).
+# Dispara ao empurrar uma tag de ciclo, ou a mao (workflow_dispatch).
+on:
+  push:
+    tags:
+      - "20[0-9][0-9].[0-9]*"
+  workflow_dispatch:
+    inputs:
+      arm64:
+        description: "Tambem construir para Mac (linux/arm64) - decisao do dono"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.calc.outputs.tag }}
+      plataformas: ${{ steps.calc.outputs.plataformas }}
+      build_spark: ${{ steps.calc.outputs.build_spark }}
+      spark_version: ${{ steps.calc.outputs.spark_version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: calc
+        shell: bash
+        run: |
+          set -euo pipefail
+          # le a familia.env
+          # shellcheck disable=SC1091
+          source familia.env
+          if [ "${{ github.event_name }}" = "push" ]; then
+            tag="${{ github.ref_name }}"
+          else
+            tag="$FAMILIA"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "spark_version=${SPARK_VERSION:-}" >> "$GITHUB_OUTPUT"
+          if [ -n "${SPARK_VERSION:-}" ]; then
+            echo "build_spark=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "build_spark=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::SPARK_VERSION vazio em familia.env: a liga-spark sera pulada"
+          fi
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.arm64 }}" = "true" ]; then
+            echo "plataformas=linux/amd64,linux/arm64" >> "$GITHUB_OUTPUT"
+          else
+            echo "plataformas=linux/amd64" >> "$GITHUB_OUTPUT"
+          fi
+
+  # ---- camada por camada: python -> base -> jupyter -> {spark, ia} ----
+  python:
+    needs: prep
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/publicar-imagem
+        with:
+          contexto: imagens/liga-python
+          nome: liga-python
+          tag: ${{ needs.prep.outputs.tag }}
+          plataformas: ${{ needs.prep.outputs.plataformas }}
+          build-args: |
+            FAMILIA=${{ needs.prep.outputs.tag }}
+          ghcr-token: ${{ secrets.GITHUB_TOKEN }}
+
+  base:
+    needs: [prep, python]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/publicar-imagem
+        with:
+          contexto: imagens/liga-base
+          nome: liga-base
+          tag: ${{ needs.prep.outputs.tag }}
+          plataformas: ${{ needs.prep.outputs.plataformas }}
+          build-args: |
+            FAMILIA=${{ needs.prep.outputs.tag }}
+          ghcr-token: ${{ secrets.GITHUB_TOKEN }}
+
+  jupyter:
+    needs: [prep, base]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/publicar-imagem
+        with:
+          contexto: imagens/liga-jupyter
+          nome: liga-jupyter
+          tag: ${{ needs.prep.outputs.tag }}
+          plataformas: ${{ needs.prep.outputs.plataformas }}
+          build-args: |
+            FAMILIA=${{ needs.prep.outputs.tag }}
+          ghcr-token: ${{ secrets.GITHUB_TOKEN }}
+
+  spark:
+    needs: [prep, jupyter]
+    if: ${{ needs.prep.outputs.build_spark == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/publicar-imagem
+        with:
+          contexto: imagens/liga-spark
+          nome: liga-spark
+          tag: ${{ needs.prep.outputs.tag }}
+          plataformas: ${{ needs.prep.outputs.plataformas }}
+          build-args: |
+            FAMILIA=${{ needs.prep.outputs.tag }}
+            SPARK_VERSION=${{ needs.prep.outputs.spark_version }}
+          ghcr-token: ${{ secrets.GITHUB_TOKEN }}
+
+  ia:
+    needs: [prep, jupyter]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/publicar-imagem
+        with:
+          contexto: imagens/liga-ia
+          nome: liga-ia
+          tag: ${{ needs.prep.outputs.tag }}
+          plataformas: ${{ needs.prep.outputs.plataformas }}
+          build-args: |
+            FAMILIA=${{ needs.prep.outputs.tag }}
+          ghcr-token: ${{ secrets.GITHUB_TOKEN }}
+
+  # ---- em paralelo: airflow, linux, ollama ----
+  airflow:
+    needs: prep
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/publicar-imagem
+        with:
+          contexto: imagens/liga-airflow
+          nome: liga-airflow
+          tag: ${{ needs.prep.outputs.tag }}
+          plataformas: ${{ needs.prep.outputs.plataformas }}
+          build-args: |
+            FAMILIA=${{ needs.prep.outputs.tag }}
+          ghcr-token: ${{ secrets.GITHUB_TOKEN }}
+
+  linux:
+    needs: prep
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/publicar-imagem
+        with:
+          contexto: imagens/liga-linux
+          nome: liga-linux
+          tag: ${{ needs.prep.outputs.tag }}
+          plataformas: ${{ needs.prep.outputs.plataformas }}
+          build-args: |
+            FAMILIA=${{ needs.prep.outputs.tag }}
+          ghcr-token: ${{ secrets.GITHUB_TOKEN }}
+
+  ollama:
+    needs: prep
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/publicar-imagem
+        with:
+          contexto: imagens/liga-ollama
+          nome: liga-ollama
+          tag: ${{ needs.prep.outputs.tag }}
+          plataformas: ${{ needs.prep.outputs.plataformas }}
+          ghcr-token: ${{ secrets.GITHUB_TOKEN }}
+
+  # ---- os momentos (liga-dados): uma imagem por pasta momento/<nome>/ ----
+  momentos:
+    needs: prep
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: QEMU (para arm64)
+        uses: docker/setup-qemu-action@v3
+      - name: Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Entrar no ghcr
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Construir e publicar cada momento
+        shell: bash
+        run: |
+          set -euo pipefail
+          plataformas="${{ needs.prep.outputs.plataformas }}"
+          if [ ! -d momento ]; then
+            echo "sem pasta momento/: nada a publicar"
+            exit 0
+          fi
+          achou=0
+          for df in momento/*/Dockerfile; do
+            [ -e "$df" ] || continue
+            achou=1
+            nome="$(basename "$(dirname "$df")")"
+            ref="ghcr.io/sudoers-ai/liga-dados:$nome"
+            if docker manifest inspect "$ref" >/dev/null 2>&1; then
+              echo "::error::$ref ja existe; um momento publicado nunca muda"
+              exit 1
+            fi
+            echo "== publicando $ref =="
+            docker buildx build "momento/$nome" \
+              --platform "$plataformas" \
+              --label org.opencontainers.image.source=https://github.com/sudoers-ai/jornada_imagens \
+              --cache-from "type=gha,scope=liga-dados-$nome" \
+              --cache-to "type=gha,mode=max,scope=liga-dados-$nome" \
+              --provenance=false \
+              --tag "$ref" \
+              --push
+          done
+          [ "$achou" -eq 1 ] || echo "nenhum momento/<nome>/Dockerfile encontrado"
+
+  # ---- grava os digests das nossas imagens no lock e comita ----
+  lock:
+    needs: [prep, python, base, jupyter, spark, ia, airflow, linux, ollama, momentos]
+    if: ${{ !cancelled() && !failure() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Entrar no ghcr
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Gravar digests no lock
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${{ needs.prep.outputs.tag }}"
+          # o ciclo e sempre AAAA.N (a familia); um conserto 2027.1.1 grava no mesmo lock
+          familia="$(printf '%s' "$tag" | grep -oE '^20[0-9][0-9]\.[0-9]+')"
+          python3 .github/gravar-lock.py "familia-${familia}.lock" "$tag"
+      - name: Guardar o lock como artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: familia-lock
+          path: familia-*.lock
+      - name: Comitar o lock atualizado
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "sudoers-ai[bot]"
+          git config user.email "contato@sudoers.com.br"
+          if git diff --quiet -- 'familia-*.lock'; then
+            echo "lock sem mudancas"
+            exit 0
+          fi
+          git add familia-*.lock
+          git commit -m "chore(lock): digests do ciclo ${{ needs.prep.outputs.tag }}"
+          git push

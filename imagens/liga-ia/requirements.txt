@@ -1,0 +1,7 @@
+# Bibliotecas de IA da familia (as mesmas do curso de RAG de hoje). O torch e
+# instalado a parte, do indice de CPU da PyTorch (ver Dockerfile).
+sentence-transformers==3.3.1
+pypdf==5.1.0
+lxml==5.3.0
+# o banco vetorial: o cliente Python do pgvector (a extensao vem no Postgres)
+pgvector==0.3.6
