@@ -1,0 +1,13 @@
+== linhas
+6
+== erros
+2027-01-01 00:03:00 ERRO  falha ao conectar no banco
+2027-01-01 00:03:20 ERRO  tempo esgotado
+== por uf
+      3 SP
+      1 RJ
+      1 MG
+== soma
+150.00
+== ordenado
+2027-01-01,SP,caderno,10.00

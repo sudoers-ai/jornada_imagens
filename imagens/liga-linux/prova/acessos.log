@@ -1,0 +1,6 @@
+2027-01-01 00:01:00 INFO  carga iniciada
+2027-01-01 00:01:05 INFO  lendo vendas.csv
+2027-01-01 00:02:00 WARN  linha vazia ignorada
+2027-01-01 00:03:00 ERRO  falha ao conectar no banco
+2027-01-01 00:03:10 INFO  nova tentativa
+2027-01-01 00:03:20 ERRO  tempo esgotado
