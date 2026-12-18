@@ -18,9 +18,11 @@ cleanup() {
 }
 trap cleanup EXIT
 
-echo "== 1/5 imagens presentes =="
-docker image inspect "${REF}" >/dev/null
-docker image inspect "${BASE}" >/dev/null
+echo "== 1/5 imagens presentes (local, ou puxadas do registro) =="
+# Em CI o buildx --push publica no registro mas nao carrega no daemon local;
+# usa a local se existir, senao puxa.
+docker image inspect "${REF}"  >/dev/null 2>&1 || docker pull "${REF}"  >/dev/null
+docker image inspect "${BASE}" >/dev/null 2>&1 || docker pull "${BASE}" >/dev/null
 
 echo "== 2/5 usuario nao-root herdado da base =="
 QUEM="$(docker run --rm "${REF}" id -un)"
