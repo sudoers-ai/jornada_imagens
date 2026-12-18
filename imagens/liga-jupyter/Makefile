@@ -3,7 +3,7 @@
 #   PREFIXO=unif-jupyter  (prefixo dos containers; so pare/remova os seus)
 IMAGEM ?= ghcr.io/sudoers-ai/liga-jupyter
 TAG    ?= 2027.1
-BASE   ?= ghcr.io/sudoers-ai/liga-base:2027.1
+BASE   ?= ghcr.io/sudoers-ai/liga-base:$(TAG)
 PREFIXO ?= unif-jupyter
 
 export IMAGEM TAG BASE PREFIXO
@@ -11,7 +11,7 @@ export IMAGEM TAG BASE PREFIXO
 .PHONY: construir testar tamanho
 
 construir:
-	docker build -t $(IMAGEM):$(TAG) .
+	docker build --build-arg FAMILIA=$(TAG) -t $(IMAGEM):$(TAG) .
 
 testar:
 	bash ./testar.sh

@@ -1,7 +1,10 @@
 # liga-jupyter:2027.1
 # Degrau de caderno da família 2027.1: JupyterLab e a caixa de ciência de dados
 # sobre a liga-base. Usuário não-root (liga) herdado da base.
-FROM ghcr.io/sudoers-ai/liga-base:2027.1
+# A família entra pelo build-arg FAMILIA (o workflow e o Makefile passam a tag
+# do ciclo ou da etiqueta de ensaio); assim o FROM nunca fixa um ciclo.
+ARG FAMILIA=2027.1
+FROM ghcr.io/sudoers-ai/liga-base:${FAMILIA}
 
 LABEL org.opencontainers.image.source=https://github.com/sudoers-ai/jornada_imagens
 
