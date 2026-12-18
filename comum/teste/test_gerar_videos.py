@@ -503,6 +503,111 @@ class TestDesafioBilingue(Base):
         self.assertLess(readme.index("Artigo Um"), readme.index(DESAFIO_TEXTO))
 
 
+class TestRegiaoOrfa(Base):
+    """Arquivo que perdeu todos os itens no videos.yml perde a regiao gerada."""
+
+    def _sem(self, *chaves):
+        """VIDEOS_YML sem os blocos de topo dados (cada um vai ate o proximo de topo)."""
+        saida, pulando = [], False
+        for linha in VIDEOS_YML.splitlines(True):
+            if linha and not linha[0].isspace():
+                pulando = linha.split(":")[0] in chaves
+            if not pulando:
+                saida.append(linha)
+        return "".join(saida)
+
+    def _conferir(self):
+        import contextlib
+        import io
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = gv.processar(self.pasta, conferir=True)
+        return rc, buf.getvalue()
+
+    def test_chamado_que_perdeu_itens(self):
+        gv.processar(self.pasta, conferir=False)
+        self.assertIn("videos:inicio", self._ler("cenarios/j1/chamado.md"))
+        self._escrever("videos.yml", self._sem("chamados"))
+        rc, saida = self._conferir()
+        self.assertEqual(rc, 1)
+        self.assertIn("orfa", saida)
+        self.assertIn(os.path.join("cenarios", "j1", "chamado.md"), saida)
+        self.assertEqual(gv.processar(self.pasta, conferir=False), 0)
+        self.assertEqual(self._ler("cenarios/j1/chamado.md"), "# Chamado j1\n\ncorpo\n")
+        self.assertEqual(self._conferir()[0], 0)
+        antes = self._ler("cenarios/j1/chamado.md")
+        gv.processar(self.pasta, conferir=False)  # idempotente
+        self.assertEqual(self._ler("cenarios/j1/chamado.md"), antes)
+
+    def test_chamado_com_lista_vazia_e_chamado_fora_do_yml(self):
+        gv.processar(self.pasta, conferir=False)
+        self._escrever("cenarios/j2/chamado.md",
+                       "# Chamado j2\n\ncorpo\n\n<!-- videos:inicio -->\nvelho\n<!-- videos:fim -->\n")
+        self._escrever("videos.yml", self._sem("chamados") + "chamados:\n  j1:\n")
+        rc, saida = self._conferir()
+        self.assertEqual(rc, 1)
+        self.assertIn("j1", saida)
+        self.assertIn("j2", saida)
+        gv.processar(self.pasta, conferir=False)
+        self.assertEqual(self._ler("cenarios/j1/chamado.md"), "# Chamado j1\n\ncorpo\n")
+        self.assertEqual(self._ler("cenarios/j2/chamado.md"), "# Chamado j2\n\ncorpo\n")
+
+    def test_etapa_que_perdeu_itens(self):
+        gv.processar(self.pasta, conferir=False)
+        self._escrever("videos.yml", self._sem("etapas"))
+        rc, saida = self._conferir()
+        self.assertEqual(rc, 1)
+        self.assertIn("orfa", saida)
+        self.assertIn(os.path.join("trilha", "01_a", "README.md"), saida)
+        gv.processar(self.pasta, conferir=False)
+        self.assertEqual(self._ler("trilha/01_a/README.md"), "# Etapa 1\n\ntexto\n")
+        self.assertEqual(self._conferir()[0], 0)
+
+    def test_etapa_em_lista_de_padroes(self):
+        self._escrever("videos.yml", VIDEOS_YML.replace(
+            "etapas_glob: trilha/*/README.md\n",
+            "etapas_glob:\n  - trilha/*/README.md\n  - etl/README.md\n").replace("  1:\n", "  01_a:\n"))
+        self._escrever("etl/README.md", "# ETL\n\n<!-- videos:inicio -->\nvelho\n<!-- videos:fim -->\n\nrodape\n")
+        rc, saida = self._conferir()
+        self.assertEqual(rc, 1)
+        self.assertIn(os.path.join("etl", "README.md"), saida)
+        gv.processar(self.pasta, conferir=False)
+        self.assertEqual(self._ler("etl/README.md"), "# ETL\n\nrodape\n")
+
+    def test_readme_sem_apoio_e_sem_aprofundar(self):
+        gv.processar(self.pasta, conferir=False)
+        self._escrever("videos.yml", self._sem("apoio"))
+        rc, saida = self._conferir()
+        self.assertEqual(rc, 1)
+        self.assertIn("apoio", saida)
+        gv.processar(self.pasta, conferir=False)
+        readme = self._ler("README.md")
+        self.assertNotIn("videos:inicio apoio", readme)
+        self.assertNotIn("Material de apoio", readme)
+        self.assertNotIn("\n\n\n", readme)
+        self.assertIn("<!-- videos:inicio aprofundar -->", readme)
+        self.assertEqual(self._conferir()[0], 0)
+        self._escrever("videos.yml", self._sem("apoio", "aprofundar"))
+        gv.processar(self.pasta, conferir=False)
+        self.assertEqual(self._ler("README.md"), "# Curso\n\nintro\n")
+        self.assertEqual(self._conferir()[0], 0)
+
+    def test_nao_remove_nada_fora_dos_marcadores(self):
+        gv.processar(self.pasta, conferir=False)
+        texto = self._ler("cenarios/j1/chamado.md")
+        self._escrever("cenarios/j1/chamado.md", "ANTES\n\n" + texto + "\n## Outra secao\n\ndepois\n")
+        self._escrever("videos.yml", self._sem("chamados"))
+        gv.processar(self.pasta, conferir=False)
+        self.assertEqual(self._ler("cenarios/j1/chamado.md"),
+                         "ANTES\n\n# Chamado j1\n\ncorpo\n\n## Outra secao\n\ndepois\n")
+
+    def test_arquivo_sem_regiao_nao_acusa(self):
+        self._escrever("videos.yml", self._sem("chamados", "etapas", "apoio", "aprofundar"))
+        gv.processar(self.pasta, conferir=False)
+        self.assertEqual(self._conferir()[0], 0)
+        self.assertEqual(self._ler("cenarios/j1/chamado.md"), "# Chamado j1\n\ncorpo\n")
+
+
 class TestCatalogoCompletoDoMedium(unittest.TestCase):
     CAMINHO = os.path.join(COMUM, "videos", "medium_2026-12-18.tsv")
 

@@ -247,6 +247,19 @@ make conferir-videos               # o mesmo, via liga.mk (o testar-docs chama)
 Link por origem: aula `https://www.youtube.com/watch?v=<id>`, corte
 `https://www.youtube.com/shorts/<id>`. Um corte dentro de etapa ou chamado sai
 marcado como "corte rapido". Rodar de novo com os mesmos dados nao muda nada
-(idempotente). Onde nao houver os marcadores `<!-- videos:inicio -->` /
+(idempotente).
+
+**Regiao orfa.** Quando uma etapa, um chamado ou uma secao do README do curso
+(`apoio`, `aprofundar`) deixa de ter itens no `videos.yml` (a chave sumiu ou a lista
+ficou vazia), a regiao que o gerador escreveu antes nao pode ficar la, velha, para o
+aluno ler. O gerador percorre todos os arquivos de etapa (`etapas_glob`) e todos os
+chamados que existem no curso (`chamados_path`, com `{c}` varrendo as pastas) e
+**remove** a regiao entre `<!-- videos:inicio -->` e `<!-- videos:fim -->`
+(marcadores inclusive, sem linhas em branco sobrando; nada fora dos marcadores muda).
+Com `--conferir`, a regiao orfa reprova com a mensagem "regiao de video orfa em
+<arquivo>: o videos.yml nao tem mais itens para ela"; rode `python3 gerar_videos.py`
+para limpar. Rodar de novo nao muda nada.
+
+Onde nao houver os marcadores `<!-- videos:inicio -->` /
 `<!-- videos:fim -->` (rotulos `apoio` e `aprofundar` no README do curso), a
 secao e criada no fim do arquivo.
