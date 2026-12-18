@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# ==========================================================================
+# copiar_familia.sh - leva as pecas comuns e a copia fiel dos Dockerfiles da
+# familia para um curso, e grava os checksums que a sentinela confere.
+#
+#   copiar_familia.sh <pasta-do-curso> [ref-git]
+#
+# Sem ref-git, copia os Dockerfiles da arvore de trabalho (imagens/*/).
+# Com ref-git (ex. unif/base), copia do que estiver naquele ramo/commit.
+# Idempotente: rodar de novo so reescreve as copias e o CHECKSUMS.txt.
+# ==========================================================================
+set -euo pipefail
+
+COMUM="$(cd "$(dirname "$0")" && pwd)"
+REPO="$(cd "$COMUM/.." && pwd)"
+
+curso="${1:-}"
+ref="${2:-}"
+if [ -z "$curso" ]; then
+  echo "uso: copiar_familia.sh <pasta-do-curso> [ref-git]" >&2
+  exit 2
+fi
+if [ ! -d "$curso" ]; then
+  echo "X pasta do curso nao existe: $curso" >&2
+  exit 2
+fi
+curso="$(cd "$curso" && pwd)"
+destino_familia="$curso/ferramentas/familia"
+
+# 1) as pecas comuns no raiz do curso
+mkdir -p "$destino_familia"
+cp "$COMUM/liga.mk"           "$curso/liga.mk"
+cp "$COMUM/checar_familia.py" "$curso/checar_familia.py"
+cp "$COMUM/terceiros.txt"     "$curso/terceiros.txt"
+
+# 2) a copia fiel dos Dockerfiles da familia
+rm -rf "$destino_familia"
+mkdir -p "$destino_familia"
+if [ -n "$ref" ]; then
+  nomes="$(git -C "$REPO" ls-tree -r --name-only "$ref" -- imagens/ | sed -n 's#^imagens/\([^/]*\)/Dockerfile$#\1#p')"
+  for nome in $nomes; do
+    mkdir -p "$destino_familia/$nome"
+    git -C "$REPO" show "$ref:imagens/$nome/Dockerfile" > "$destino_familia/$nome/Dockerfile"
+  done
+else
+  for d in "$REPO"/imagens/*/; do
+    [ -f "$d/Dockerfile" ] || continue
+    nome="$(basename "$d")"
+    mkdir -p "$destino_familia/$nome"
+    cp "$d/Dockerfile" "$destino_familia/$nome/Dockerfile"
+  done
+fi
+
+# 3) os checksums (liga.mk, checar_familia.py e cada Dockerfile), caminhos
+#    relativos a pasta do curso
+checks="$destino_familia/CHECKSUMS.txt"
+{
+  echo "# sha256 das pecas comuns e da copia fiel dos Dockerfiles - nao editar"
+  cd "$curso"
+  sha256sum liga.mk checar_familia.py
+  find ferramentas/familia -name Dockerfile | sort | xargs -r sha256sum
+} > "$checks"
+
+n_df="$(find "$destino_familia" -name Dockerfile | wc -l | tr -d ' ')"
+echo "OK copiado para $curso: liga.mk, checar_familia.py, $n_df Dockerfile(s), CHECKSUMS.txt"
+echo "   lembre: acrescente .liga.lock ao .gitignore do curso."
