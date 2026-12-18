@@ -309,7 +309,7 @@ jobs:
           plataformas: ${{ needs.prep.outputs.plataformas }}
           ghcr-token: ${{ secrets.GITHUB_TOKEN }}
 
-  # ---- os momentos (liga-dados): uma imagem por pasta momento/<nome>/ ----
+  # ---- os momentos (liga-dados): momento/Dockerfile (ou momento/<nome>/) ----
   # Um momento publicado e imutavel; nao se gasta num ensaio.
   momentos:
     needs: prep
@@ -336,27 +336,42 @@ jobs:
             echo "sem pasta momento/: nada a publicar"
             exit 0
           fi
-          achou=0
-          for df in momento/*/Dockerfile; do
-            [ -e "$df" ] || continue
-            achou=1
-            nome="$(basename "$(dirname "$df")")"
-            ref="ghcr.io/sudoers-ai/liga-dados:$nome"
+          publicar_um() {
+            dir="$1"; versao="$2"
+            ref="ghcr.io/sudoers-ai/liga-dados:$versao"
             if docker manifest inspect "$ref" >/dev/null 2>&1; then
               echo "::error::$ref ja existe; um momento publicado nunca muda"
               exit 1
             fi
-            echo "== publicando $ref =="
-            docker buildx build "momento/$nome" \
+            echo "== publicando $ref (contexto $dir) =="
+            docker buildx build "$dir" \
               --platform "$plataformas" \
               --label org.opencontainers.image.source=https://github.com/sudoers-ai/jornada_imagens \
-              --cache-from "type=gha,scope=liga-dados-$nome" \
-              --cache-to "type=gha,mode=max,scope=liga-dados-$nome" \
+              --cache-from "type=gha,scope=liga-dados-$versao" \
+              --cache-to "type=gha,mode=max,scope=liga-dados-$versao" \
               --provenance=false \
               --tag "$ref" \
               --push
+          }
+          achou=0
+          # Layout atual: um Dockerfile em momento/ (contexto momento/); os dados
+          # ficam puros em momento/<versao>/ porque a sentinela do momento confere
+          # cada byte, entao o Dockerfile fica fora da pasta de dados. A versao
+          # vem da LABEL org.opencontainers.image.version.
+          if [ -f momento/Dockerfile ]; then
+            achou=1
+            versao="$(grep -m1 'org.opencontainers.image.version=' momento/Dockerfile | sed 's/.*version=//' | tr -d '[:space:]"')"
+            [ -n "$versao" ] || { echo "::error::momento/Dockerfile sem LABEL org.opencontainers.image.version"; exit 1; }
+            publicar_um momento "$versao"
+          fi
+          # Layout alternativo: um subdiretorio por momento (momento/<nome>/Dockerfile).
+          for df in momento/*/Dockerfile; do
+            [ -e "$df" ] || continue
+            achou=1
+            nome="$(basename "$(dirname "$df")")"
+            publicar_um "momento/$nome" "$nome"
           done
-          [ "$achou" -eq 1 ] || echo "nenhum momento/<nome>/Dockerfile encontrado"
+          [ "$achou" -eq 1 ] || echo "nenhum momento encontrado (nem momento/Dockerfile nem momento/<nome>/Dockerfile)"
 
   # ---- grava os digests das nossas imagens no lock e comita ----
   # So no fluxo de ciclo; um ensaio nunca toca o lock nem o main.
@@ -396,8 +411,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git config user.name "sudoers-ai[bot]"
-          git config user.email "contato@sudoers.com.br"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git diff --quiet -- 'familia-*.lock'; then
             echo "lock sem mudancas"
             exit 0
