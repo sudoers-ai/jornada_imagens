@@ -1,4 +1,4 @@
-IMG := ghcr.io/sudoers-ai/liga-base:2026.12
+IMG := ghcr.io/sudoers-ai/liga-base:2027.1
 
 .PHONY: construir testar tamanho
 

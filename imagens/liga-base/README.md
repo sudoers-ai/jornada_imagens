@@ -1,13 +1,16 @@
 # liga-base
 
-Imagem base da Liga Sudoers. As outras imagens dos cursos (a comecar pela
-liga-jupyter) fazem `FROM` desta, pela tag local.
+Imagem base da Liga Sudoers (familia 2027.1). Faz `FROM` da liga-python
+(fuso, usuario `liga`, `/trabalho` e as variaveis do Python ja vem de la) e
+acrescenta pacotes de sistema, bibliotecas e o gerador. As outras imagens
+dos cursos (a comecar pela liga-jupyter) fazem `FROM` desta, pela tag local.
 
-Tag local: `ghcr.io/sudoers-ai/liga-base:2026.12`.
+Tag local: `ghcr.io/sudoers-ai/liga-base:2027.1`. Faz `FROM ghcr.io/sudoers-ai/liga-python:2027.1`.
 
 ## O que tem
 
-- Python 3.11 (Debian bookworm, tag de patch travada `3.11.18-slim-bookworm`).
+- Python 3.11 (herdado da liga-python:2027.1, Debian bookworm, patch travado
+  `3.11.18`).
 - Ferramentas de sistema: cliente Postgres (`psql`), `make`, `git`, `curl`.
 - Cliente `mc` do MinIO (binario estatico, copiado da imagem travada
   `pgsty/minio`, a mesma versao que o curso de cloud usa hoje).
@@ -31,7 +34,7 @@ mesmo universo em todos.
 ## Como construir e testar
 
 ```
-make construir   # docker build -t ghcr.io/sudoers-ai/liga-base:2026.12 .
+make construir   # docker build -t ghcr.io/sudoers-ai/liga-base:2027.1 .
 make testar      # prova de fumaca: versoes, importacoes, mc, md5 do gerador
 make tamanho     # tamanho medido da imagem
 ```
