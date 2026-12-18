@@ -10,14 +10,14 @@
 # TERCEIROS: digest lido do registro (so leitura), uma versao por servico.
 # A sentinela confere que o curso usa exatamente estes digests.
 
-ghcr.io/sudoers-ai/liga-python:2027.1
-ghcr.io/sudoers-ai/liga-base:2027.1
-ghcr.io/sudoers-ai/liga-jupyter:2027.1
+ghcr.io/sudoers-ai/liga-python:2027.1  sha256:d8a3ec1a3f1e0e40dfa963f60d8cef91437cc4c8608031e756967d9e0e051bc2
+ghcr.io/sudoers-ai/liga-base:2027.1  sha256:f3c4147135b153e1c254e8dbb355c1a58c8fe3df2c346c17f00dbee9eb8eebd2
+ghcr.io/sudoers-ai/liga-jupyter:2027.1  sha256:dfda8a35260439203be5b9ebfd8f3a538ea0485a30d9dd7c85545b688d0fbc26
 ghcr.io/sudoers-ai/liga-spark:2027.1
-ghcr.io/sudoers-ai/liga-ia:2027.1
-ghcr.io/sudoers-ai/liga-airflow:2027.1
-ghcr.io/sudoers-ai/liga-linux:2027.1
-ghcr.io/sudoers-ai/liga-ollama:2027.1
+ghcr.io/sudoers-ai/liga-ia:2027.1  sha256:262096442eb4f5a09e95910d0b2ef4084c8ad105e9eda02c744ed92fa758bf86
+ghcr.io/sudoers-ai/liga-airflow:2027.1  sha256:f87d312437a86e75bbab73db6979df6ea39f94f8e69b3bb0eddb745042809a6b
+ghcr.io/sudoers-ai/liga-linux:2027.1  sha256:133299897280b9ed8ebed9d6679ae9b4c7b5f10762277acef0e8faa5497e8543
+ghcr.io/sudoers-ai/liga-ollama:2027.1  sha256:6e6e7805ec39e28e5c5d8c7e59bf01a9fe5e4b2d32147f762ea0f7a3755c9116
 
 # terceiros
 docker.io/pgvector/pgvector:pg16  sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
