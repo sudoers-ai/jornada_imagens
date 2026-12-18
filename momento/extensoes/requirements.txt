@@ -1,0 +1,5 @@
+# Versoes travadas iguais as dos cursos da Jornada (mesmo universo, mesma prova).
+# O gerador canonico importa so Faker; crescimento usa numpy; historico usa numpy+pandas.
+Faker==33.1.0
+numpy==2.1.3
+pandas==2.2.3

@@ -1,0 +1,238 @@
+1,1,2026-03-11 15:18:11,2026-03-11,s1-0,ver_produto,110,Alimentos,Web Chrome,d-5a856750,6gycbs1,11974
+2,1,2026-04-04 07:29:19,2026-04-04,s1-2,checkout,40,Eletronicos,Web Chrome,d-5a856750,6gyer9f,3534
+3,1,2026-04-07 22:40:26,2026-04-07,s1-0,remove_carrinho,76,Alimentos,Web Chrome,d-5a856750,6gyff76,23426
+4,1,2026-04-22 17:01:32,2026-04-22,s1-1,ver_produto,67,Pet,Web Chrome,d-5a856750,6gycy2z,14246
+5,1,2026-04-24 19:44:46,2026-04-24,s1-0,remove_carrinho,171,Informatica,Web Chrome,d-5a856750,6gybztt,44346
+6,1,2026-05-02 15:00:19,2026-05-02,s1-2,add_carrinho,125,Moveis,Web Chrome,d-5a856750,6gybewe,29405
+7,1,2026-05-21 16:46:14,2026-05-21,s1-0,add_carrinho,108,Vestuario,Web Chrome,d-5a856750,6gycq2h,12189
+8,1,2026-05-26 20:19:05,2026-05-26,s1-0,checkout,124,Beleza,Web Chrome,d-5a856750,6gyfkt8,18004
+9,1,2026-07-12 23:05:38,2026-07-12,s1-2,ver_produto,154,Moveis,Web Chrome,d-5a856750,6gycbct,22012
+10,1,2026-08-09 21:01:37,2026-08-09,s1-0,remove_carrinho,9,Automotivo,Web Chrome,d-5a856750,6gybc48,7446
+11,1,2026-08-25 13:31:59,2026-08-25,s1-0,add_carrinho,5,Pet,Web Chrome,d-5a856750,6gy9xew,6722
+12,2,2026-03-14 18:15:48,2026-03-14,s2-2,busca,133,Livros,Pixel 8,d-4ffca6b1,75cks0p,25690
+13,2,2026-04-03 13:47:23,2026-04-03,s2-1,checkout,96,Alimentos,Pixel 8,d-4ffca6b1,75ckdzk,18840
+14,2,2026-04-17 22:38:16,2026-04-17,s2-1,busca,122,Eletronicos,Pixel 8,d-4ffca6b1,75cq7jj,43191
+15,2,2026-05-18 15:44:28,2026-05-18,s2-1,compra,125,Moveis,Pixel 8,d-4ffca6b1,75cmbm0,13494
+16,2,2026-06-13 10:35:34,2026-06-13,s2-2,add_carrinho,108,Vestuario,Pixel 8,d-4ffca6b1,75cqjzn,17355
+17,2,2026-06-19 22:41:44,2026-06-19,s2-0,busca,175,Automotivo,Pixel 8,d-4ffca6b1,75ckym7,17004
+18,2,2026-08-11 13:10:14,2026-08-11,s2-0,checkout,94,Automotivo,Pixel 8,d-4ffca6b1,75cnkvf,17981
+19,3,2026-03-24 08:39:23,2026-03-24,s3-0,remove_carrinho,104,Beleza,iPhone 15,d-59a1120e,6gycqdm,43541
+20,3,2026-04-02 06:48:31,2026-04-02,s3-0,compra,101,Brinquedos,iPhone 15,d-59a1120e,6gyfrf5,43940
+21,3,2026-04-27 06:59:20,2026-04-27,s3-2,remove_carrinho,20,Moveis,iPhone 15,d-59a1120e,6gyby34,38471
+22,3,2026-05-29 07:46:46,2026-05-29,s3-0,add_carrinho,135,Livros,iPhone 15,d-59a1120e,6gy9jjm,4229
+23,3,2026-06-24 11:19:33,2026-06-24,s3-2,checkout,143,Moveis,iPhone 15,d-59a1120e,6gyczvr,1453
+24,3,2026-07-22 07:53:25,2026-07-22,s3-1,add_carrinho,196,Informatica,iPhone 15,d-59a1120e,6gyft38,22547
+25,3,2026-07-22 21:09:13,2026-07-22,s3-2,remove_carrinho,179,Moveis,iPhone 15,d-59a1120e,6gyf0gb,8035
+26,3,2026-08-30 04:51:21,2026-08-30,s3-2,ver_produto,124,Beleza,iPhone 15,d-59a1120e,6gy9n49,8667
+27,4,2026-05-04 18:04:59,2026-05-04,s4-0,ver_produto,8,Automotivo,Web Chrome,d-d85c16bd,75cmr15,10987
+28,4,2026-05-08 09:33:52,2026-05-08,s4-0,remove_carrinho,129,Beleza,Web Chrome,d-d85c16bd,75cqn5p,42661
+29,4,2026-06-22 03:52:14,2026-06-22,s4-0,page_view,30,Informatica,Web Chrome,d-d85c16bd,75cnru4,44873
+30,5,2026-03-22 10:57:26,2026-03-22,s5-1,remove_carrinho,143,Moveis,Samsung Galaxy S23,d-45f50c52,75cph39,20487
+31,5,2026-04-03 18:17:47,2026-04-03,s5-1,checkout,139,Automotivo,Samsung Galaxy S23,d-45f50c52,75cm73p,37405
+32,5,2026-05-09 12:57:52,2026-05-09,s5-2,remove_carrinho,14,Ferramentas,Samsung Galaxy S23,d-45f50c52,75ck6nv,28748
+33,5,2026-06-26 14:08:52,2026-06-26,s5-1,ver_produto,46,Vestuario,Samsung Galaxy S23,d-45f50c52,75cmmmh,7978
+34,5,2026-08-07 05:49:05,2026-08-07,s5-1,add_carrinho,164,Vestuario,Samsung Galaxy S23,d-45f50c52,75cqb6q,15020
+35,6,2026-04-02 07:20:47,2026-04-02,s6-1,ver_produto,58,Brinquedos,Samsung Galaxy S23,d-90fa6b57,7h2tttk,13825
+36,6,2026-04-15 20:18:09,2026-04-15,s6-0,ver_produto,83,Moveis,Samsung Galaxy S23,d-90fa6b57,7h2zhjb,25465
+37,6,2026-04-26 15:33:18,2026-04-26,s6-0,compra,174,Brinquedos,Samsung Galaxy S23,d-90fa6b57,7h2v9hs,29502
+38,6,2026-04-28 20:26:26,2026-04-28,s6-0,remove_carrinho,137,Vestuario,Samsung Galaxy S23,d-90fa6b57,7h2xz5d,40908
+39,6,2026-04-29 08:21:06,2026-04-29,s6-0,busca,20,Moveis,Samsung Galaxy S23,d-90fa6b57,7h2tt20,37401
+40,6,2026-05-12 11:54:27,2026-05-12,s6-0,checkout,155,Brinquedos,Samsung Galaxy S23,d-90fa6b57,7h2vb5r,25761
+41,6,2026-06-17 21:58:01,2026-06-17,s6-0,compra,184,Vestuario,Samsung Galaxy S23,d-90fa6b57,7h2ymwc,34053
+42,6,2026-07-28 06:46:38,2026-07-28,s6-0,remove_carrinho,168,Automotivo,Samsung Galaxy S23,d-90fa6b57,7h2vsr0,37336
+43,7,2026-04-22 05:25:29,2026-04-22,s7-1,compra,133,Livros,iPad Air,d-3712f2d1,7h2xzcq,21072
+44,7,2026-04-24 00:15:57,2026-04-24,s7-1,page_view,106,Beleza,iPad Air,d-3712f2d1,7h2y114,18400
+45,7,2026-08-04 22:46:57,2026-08-04,s7-2,remove_carrinho,113,Pet,iPad Air,d-3712f2d1,7h2wvpt,9067
+46,7,2026-08-08 19:06:35,2026-08-08,s7-1,compra,132,Livros,iPad Air,d-3712f2d1,7h2xy9f,2972
+47,7,2026-08-09 00:50:38,2026-08-09,s7-2,remove_carrinho,109,Pet,iPad Air,d-3712f2d1,7h2yjp8,27189
+48,7,2026-08-26 08:41:58,2026-08-26,s7-1,busca,111,Pet,iPad Air,d-3712f2d1,7h2z8kf,32683
+49,7,2026-08-30 10:06:19,2026-08-30,s7-1,remove_carrinho,78,Pet,iPad Air,d-3712f2d1,7h2wejd,3535
+50,8,2026-03-20 05:21:47,2026-03-20,s8-0,remove_carrinho,157,Beleza,Motorola Edge 40,d-b8ba8368,7h2wgup,1495
+51,8,2026-06-17 09:33:26,2026-06-17,s8-1,add_carrinho,52,Eletronicos,Motorola Edge 40,d-b8ba8368,7h2x6eu,14405
+52,8,2026-06-18 16:45:10,2026-06-18,s8-1,checkout,177,Brinquedos,Motorola Edge 40,d-b8ba8368,7h2w7uf,24403
+53,8,2026-08-01 06:50:05,2026-08-01,s8-0,compra,87,Beleza,Motorola Edge 40,d-b8ba8368,7h2tuuq,14953
+54,8,2026-08-23 04:16:52,2026-08-23,s8-1,compra,165,Automotivo,Motorola Edge 40,d-b8ba8368,7h2z4nv,12484
+55,9,2026-03-16 18:50:53,2026-03-16,s9-3,compra,73,Pet,Pixel 8,d-0cbd3c03,75chu91,32329
+56,9,2026-03-19 15:10:18,2026-03-19,s9-1,add_carrinho,141,Alimentos,Pixel 8,d-0cbd3c03,75cmjvs,1478
+57,9,2026-04-15 05:33:35,2026-04-15,s9-1,busca,101,Brinquedos,Pixel 8,d-0cbd3c03,75cr41j,7508
+58,9,2026-05-07 21:57:09,2026-05-07,s9-1,ver_produto,97,Pet,Pixel 8,d-0cbd3c03,75cjqru,25342
+59,9,2026-05-22 19:16:36,2026-05-22,s9-1,checkout,30,Informatica,Pixel 8,d-0cbd3c03,75chwtz,27197
+60,9,2026-06-22 18:54:18,2026-06-22,s9-3,checkout,184,Vestuario,Pixel 8,d-0cbd3c03,75cku5g,6143
+61,9,2026-06-24 07:48:22,2026-06-24,s9-3,compra,141,Alimentos,Pixel 8,d-0cbd3c03,75chu1r,42198
+62,9,2026-07-03 16:48:25,2026-07-03,s9-2,compra,37,Beleza,Pixel 8,d-0cbd3c03,75cnjkr,11613
+63,10,2026-03-30 17:05:35,2026-03-30,s10-2,compra,151,Automotivo,Pixel 8,d-7129cec7,6gydw95,10222
+64,10,2026-05-09 13:55:37,2026-05-09,s10-1,add_carrinho,198,Alimentos,Pixel 8,d-7129cec7,6gyfgx5,14348
+65,10,2026-07-05 19:05:25,2026-07-05,s10-1,checkout,121,Esportes,Pixel 8,d-7129cec7,6gyfeyq,5375
+66,11,2026-04-15 02:36:52,2026-04-15,s11-1,page_view,114,Brinquedos,Xiaomi Redmi Note 12,d-6e0ed1e8,7h2xqhw,31163
+67,12,2026-04-20 19:53:25,2026-04-20,s12-1,page_view,141,Alimentos,Samsung Galaxy A54,d-652ffb49,7h2z4xm,14373
+68,12,2026-06-18 01:51:08,2026-06-18,s12-0,busca,35,Moveis,Samsung Galaxy A54,d-652ffb49,7h2xz0p,27771
+69,12,2026-06-30 09:10:48,2026-06-30,s12-0,page_view,164,Vestuario,Samsung Galaxy A54,d-652ffb49,7h2xgkz,14881
+70,12,2026-07-04 12:21:24,2026-07-04,s12-0,remove_carrinho,62,Alimentos,Samsung Galaxy A54,d-652ffb49,7h2zem5,36843
+71,12,2026-07-12 01:25:46,2026-07-12,s12-0,ver_produto,142,Vestuario,Samsung Galaxy A54,d-652ffb49,7h2v6v3,31045
+72,13,2026-03-20 08:43:29,2026-03-20,s13-0,ver_produto,156,Ferramentas,Samsung Galaxy S23,d-c3a00c6f,6gygp7b,27644
+73,13,2026-05-23 01:30:31,2026-05-23,s13-0,ver_produto,18,Ferramentas,Samsung Galaxy S23,d-c3a00c6f,6gydtue,32778
+74,13,2026-07-13 12:38:35,2026-07-13,s13-1,ver_produto,185,Eletronicos,Samsung Galaxy S23,d-c3a00c6f,6gyf4uh,42364
+75,13,2026-08-13 18:51:28,2026-08-13,s13-0,add_carrinho,61,Eletronicos,Samsung Galaxy S23,d-c3a00c6f,6gyftxk,13103
+76,14,2026-04-20 07:37:46,2026-04-20,s14-2,checkout,17,Vestuario,Web Chrome,d-2cfa55b0,7h2z510,38053
+77,14,2026-07-19 07:42:22,2026-07-19,s14-1,remove_carrinho,157,Beleza,Web Chrome,d-2cfa55b0,7h2yhg0,37992
+78,15,2026-03-13 15:17:27,2026-03-13,s15-0,compra,17,Vestuario,Web Chrome,d-dc9c96de,7h2v6k3,39347
+79,15,2026-03-18 06:25:52,2026-03-18,s15-5,add_carrinho,96,Alimentos,Web Chrome,d-dc9c96de,7h2zc7g,6221
+80,15,2026-04-16 06:38:47,2026-04-16,s15-4,busca,150,Eletronicos,Web Chrome,d-dc9c96de,7h2y9yf,5427
+81,15,2026-04-21 01:42:27,2026-04-21,s15-6,page_view,80,Esportes,Web Chrome,d-dc9c96de,7h2v753,10076
+82,15,2026-04-22 16:28:51,2026-04-22,s15-2,ver_produto,125,Moveis,Web Chrome,d-dc9c96de,7h2v9m7,19746
+83,15,2026-05-11 02:15:14,2026-05-11,s15-0,checkout,183,Automotivo,Web Chrome,d-dc9c96de,7h2yc0m,42301
+84,15,2026-06-09 19:11:52,2026-06-09,s15-3,ver_produto,129,Beleza,Web Chrome,d-dc9c96de,7h2wzfw,32809
+85,15,2026-06-12 07:53:49,2026-06-12,s15-1,busca,138,Esportes,Web Chrome,d-dc9c96de,7h2yjk8,16488
+86,15,2026-07-08 00:22:19,2026-07-08,s15-6,checkout,62,Alimentos,Web Chrome,d-dc9c96de,7h2ygq9,11546
+87,15,2026-07-17 04:18:03,2026-07-17,s15-0,page_view,20,Moveis,Web Chrome,d-dc9c96de,7h2wtht,9364
+88,15,2026-08-08 00:32:18,2026-08-08,s15-0,page_view,9,Automotivo,Web Chrome,d-dc9c96de,7h2z51w,17608
+89,15,2026-08-23 17:56:10,2026-08-23,s15-0,compra,173,Vestuario,Web Chrome,d-dc9c96de,7h2ytyh,28903
+90,16,2026-03-14 10:40:58,2026-03-14,s16-1,remove_carrinho,83,Moveis,Xiaomi Redmi Note 12,d-9364f3d0,6gydx3y,3749
+91,16,2026-03-22 11:21:23,2026-03-22,s16-1,add_carrinho,177,Brinquedos,Xiaomi Redmi Note 12,d-9364f3d0,6gyghre,28779
+92,16,2026-06-04 11:35:23,2026-06-04,s16-1,compra,120,Vestuario,Xiaomi Redmi Note 12,d-9364f3d0,6gycuf9,35469
+93,16,2026-06-22 19:48:34,2026-06-22,s16-1,busca,107,Moveis,Xiaomi Redmi Note 12,d-9364f3d0,6gydtm5,11230
+94,16,2026-07-31 13:53:08,2026-07-31,s16-1,add_carrinho,41,Vestuario,Xiaomi Redmi Note 12,d-9364f3d0,6gyfbrx,4420
+95,17,2026-03-10 06:46:15,2026-03-10,s17-1,ver_produto,94,Automotivo,iPhone 15,d-67b03283,75cjknt,2903
+96,17,2026-03-30 03:17:38,2026-03-30,s17-1,busca,99,Automotivo,iPhone 15,d-67b03283,75cktz1,34303
+97,17,2026-04-04 00:18:57,2026-04-04,s17-1,remove_carrinho,130,Beleza,iPhone 15,d-67b03283,75chk6g,39983
+98,17,2026-05-24 19:22:33,2026-05-24,s17-1,busca,143,Moveis,iPhone 15,d-67b03283,75cnxt6,7870
+99,17,2026-06-28 12:21:03,2026-06-28,s17-0,busca,163,Beleza,iPhone 15,d-67b03283,75ckb79,6416
+100,17,2026-07-08 09:35:37,2026-07-08,s17-1,remove_carrinho,165,Automotivo,iPhone 15,d-67b03283,75cq77u,5789
+101,17,2026-08-06 12:05:01,2026-08-06,s17-0,remove_carrinho,182,Pet,iPhone 15,d-67b03283,75cnh99,6206
+102,17,2026-08-15 13:16:19,2026-08-15,s17-1,remove_carrinho,6,Vestuario,iPhone 15,d-67b03283,75cqd5z,28996
+103,17,2026-08-25 10:41:26,2026-08-25,s17-0,page_view,80,Esportes,iPhone 15,d-67b03283,75chkhw,9913
+104,17,2026-08-30 11:12:09,2026-08-30,s17-1,ver_produto,4,Brinquedos,iPhone 15,d-67b03283,75chs7y,18614
+105,18,2026-03-15 20:22:16,2026-03-15,s18-1,compra,131,Ferramentas,iPhone 15,d-6fcc57dd,7h2zb87,11047
+106,18,2026-04-19 17:32:20,2026-04-19,s18-0,checkout,60,Beleza,iPhone 15,d-6fcc57dd,7h2vbf4,3651
+107,18,2026-04-20 20:27:17,2026-04-20,s18-1,ver_produto,55,Livros,iPhone 15,d-6fcc57dd,7h2wuf4,1618
+108,18,2026-06-04 11:07:18,2026-06-04,s18-1,checkout,80,Esportes,iPhone 15,d-6fcc57dd,7h2veb3,24329
+109,18,2026-07-16 04:32:28,2026-07-16,s18-0,page_view,19,Brinquedos,iPhone 15,d-6fcc57dd,7h2vgh6,1067
+110,19,2026-04-04 00:22:04,2026-04-04,s19-2,compra,93,Esportes,iPhone 15,d-6550f74a,6gydjeb,39174
+111,19,2026-04-19 06:33:45,2026-04-19,s19-1,ver_produto,15,Automotivo,iPhone 15,d-6550f74a,6gydzte,2969
+112,19,2026-04-28 02:13:05,2026-04-28,s19-2,page_view,157,Beleza,iPhone 15,d-6550f74a,6gygke4,16560
+113,19,2026-04-28 19:14:20,2026-04-28,s19-0,compra,57,Eletronicos,iPhone 15,d-6550f74a,6gyfeu1,7439
+114,19,2026-06-01 09:19:04,2026-06-01,s19-0,ver_produto,187,Informatica,iPhone 15,d-6550f74a,6gyfkq8,15325
+115,19,2026-06-13 05:09:07,2026-06-13,s19-1,busca,90,Beleza,iPhone 15,d-6550f74a,6gycwf7,28248
+116,19,2026-07-09 07:11:53,2026-07-09,s19-0,remove_carrinho,181,Beleza,iPhone 15,d-6550f74a,6gyfnxq,22753
+117,19,2026-08-16 02:07:54,2026-08-16,s19-1,ver_produto,180,Informatica,iPhone 15,d-6550f74a,6gydnj4,7832
+118,19,2026-08-18 02:47:28,2026-08-18,s19-0,ver_produto,10,Moveis,iPhone 15,d-6550f74a,6gy8y7c,14809
+119,20,2026-04-12 12:37:52,2026-04-12,s20-0,busca,61,Eletronicos,iPhone 15,d-82af085c,7h2v7yf,40378
+120,20,2026-06-16 16:25:44,2026-06-16,s20-1,ver_produto,5,Pet,iPhone 15,d-82af085c,7h2vfd5,32581
+121,20,2026-06-20 13:46:19,2026-06-20,s20-0,compra,88,Beleza,iPhone 15,d-82af085c,7h2zhk9,9043
+122,20,2026-07-18 21:06:39,2026-07-18,s20-0,add_carrinho,136,Beleza,iPhone 15,d-82af085c,7h2zkk1,22117
+123,21,2026-04-27 19:28:00,2026-04-27,s21-1,page_view,5,Pet,Samsung Galaxy S23,d-3c7c1d85,6gycfhn,5025
+124,21,2026-06-09 11:40:02,2026-06-09,s21-2,busca,84,Pet,Samsung Galaxy S23,d-3c7c1d85,6gyfzv9,35883
+125,21,2026-07-01 08:13:49,2026-07-01,s21-1,remove_carrinho,186,Vestuario,Samsung Galaxy S23,d-3c7c1d85,6gy9z4k,24202
+126,21,2026-07-09 19:38:40,2026-07-09,s21-1,busca,195,Livros,Samsung Galaxy S23,d-3c7c1d85,6gygn0d,21081
+127,21,2026-07-10 02:39:46,2026-07-10,s21-1,checkout,108,Vestuario,Samsung Galaxy S23,d-3c7c1d85,6gybv88,36885
+128,21,2026-07-25 06:49:41,2026-07-25,s21-1,page_view,68,Automotivo,Samsung Galaxy S23,d-3c7c1d85,6gyfeve,33270
+129,21,2026-07-25 18:02:43,2026-07-25,s21-1,compra,57,Eletronicos,Samsung Galaxy S23,d-3c7c1d85,6gybztn,15913
+130,21,2026-08-03 13:43:49,2026-08-03,s21-0,ver_produto,191,Informatica,Samsung Galaxy S23,d-3c7c1d85,6gy9wp2,12457
+131,21,2026-08-07 00:55:51,2026-08-07,s21-2,checkout,48,Pet,Samsung Galaxy S23,d-3c7c1d85,6gyfedu,3163
+132,21,2026-08-22 13:11:44,2026-08-22,s21-0,busca,179,Moveis,Samsung Galaxy S23,d-3c7c1d85,6gycck5,13996
+133,21,2026-08-23 01:52:37,2026-08-23,s21-0,page_view,153,Pet,Samsung Galaxy S23,d-3c7c1d85,6gy9q6m,11040
+134,22,2026-06-24 22:26:14,2026-06-24,s22-1,add_carrinho,51,Alimentos,iPhone 15,d-2d5972c6,6gyfbzw,35450
+135,23,2026-04-26 10:00:49,2026-04-26,s23-0,checkout,4,Brinquedos,Xiaomi Redmi Note 12,d-26a524e3,75cmc2x,42355
+136,23,2026-05-11 05:33:41,2026-05-11,s23-0,checkout,10,Moveis,Xiaomi Redmi Note 12,d-26a524e3,75chms9,31075
+137,24,2026-03-26 23:11:33,2026-03-26,s24-1,ver_produto,163,Beleza,Pixel 8,d-0e614bcd,6gyfr09,33538
+138,24,2026-05-16 02:15:53,2026-05-16,s24-2,compra,21,Pet,Pixel 8,d-0e614bcd,6gyg3k4,42677
+139,24,2026-05-19 18:36:22,2026-05-19,s24-1,busca,185,Eletronicos,Pixel 8,d-0e614bcd,6gygm0y,18787
+140,24,2026-06-13 20:28:09,2026-06-13,s24-0,ver_produto,185,Eletronicos,Pixel 8,d-0e614bcd,6gygpd3,22782
+141,24,2026-06-22 11:29:46,2026-06-22,s24-1,page_view,173,Vestuario,Pixel 8,d-0e614bcd,6gydwgw,28510
+142,24,2026-07-09 17:03:49,2026-07-09,s24-1,busca,152,Informatica,Pixel 8,d-0e614bcd,6gycupq,40196
+143,24,2026-08-05 22:59:32,2026-08-05,s24-2,compra,65,Eletronicos,Pixel 8,d-0e614bcd,6gyct79,15221
+144,24,2026-08-10 10:01:32,2026-08-10,s24-1,compra,191,Informatica,Pixel 8,d-0e614bcd,6gychv3,9957
+145,25,2026-04-23 01:46:27,2026-04-23,s25-0,ver_produto,160,Beleza,iPhone 13,d-0e9058b6,75cmb4b,37247
+146,26,2026-03-09 14:18:00,2026-03-09,s26-2,page_view,59,Alimentos,Web Chrome,d-7674456f,7h2t7v2,566
+147,26,2026-03-23 03:11:58,2026-03-23,s26-3,page_view,18,Ferramentas,Web Chrome,d-7674456f,7h2x4eq,22646
+148,26,2026-04-23 12:02:13,2026-04-23,s26-3,ver_produto,130,Beleza,Web Chrome,d-7674456f,7h2zmk1,15433
+149,26,2026-05-09 06:37:03,2026-05-09,s26-3,ver_produto,55,Livros,Web Chrome,d-7674456f,7h2zvjh,41642
+150,26,2026-05-09 20:55:23,2026-05-09,s26-3,page_view,91,Livros,Web Chrome,d-7674456f,7h2xs0z,15100
+151,26,2026-06-16 01:46:59,2026-06-16,s26-3,remove_carrinho,163,Beleza,Web Chrome,d-7674456f,7h2yv5d,5334
+152,26,2026-06-24 09:19:27,2026-06-24,s26-3,remove_carrinho,120,Vestuario,Web Chrome,d-7674456f,7h2xs2z,27363
+153,26,2026-07-14 04:32:57,2026-07-14,s26-1,busca,127,Livros,Web Chrome,d-7674456f,7h2ttdc,821
+154,26,2026-08-13 14:53:37,2026-08-13,s26-0,checkout,37,Beleza,Web Chrome,d-7674456f,7h2wruj,19158
+155,27,2026-03-11 02:25:47,2026-03-11,s27-0,busca,126,Automotivo,Pixel 8,d-79c2d2e4,75cqt0q,31835
+156,27,2026-05-18 10:51:46,2026-05-18,s27-1,ver_produto,58,Brinquedos,Pixel 8,d-79c2d2e4,75cjjx8,20098
+157,27,2026-06-14 10:17:14,2026-06-14,s27-1,busca,107,Moveis,Pixel 8,d-79c2d2e4,75cq7jd,35665
+158,27,2026-07-10 06:56:06,2026-07-10,s27-0,remove_carrinho,22,Automotivo,Pixel 8,d-79c2d2e4,75cqg8v,35166
+159,28,2026-03-14 10:59:46,2026-03-14,s28-2,remove_carrinho,151,Automotivo,iPhone 15,d-812a1f9b,6gyc26f,6052
+160,28,2026-04-15 03:18:52,2026-04-15,s28-1,busca,43,Beleza,iPhone 15,d-812a1f9b,6gyfjg4,8390
+161,28,2026-04-25 10:26:18,2026-04-25,s28-1,remove_carrinho,94,Automotivo,iPhone 15,d-812a1f9b,6gyepp8,16323
+162,28,2026-05-01 07:09:36,2026-05-01,s28-1,busca,8,Automotivo,iPhone 15,d-812a1f9b,6gyc9jc,21295
+163,28,2026-05-05 02:53:40,2026-05-05,s28-1,ver_produto,157,Beleza,iPhone 15,d-812a1f9b,6gycr1j,31335
+164,28,2026-06-12 02:11:02,2026-06-12,s28-2,remove_carrinho,26,Ferramentas,iPhone 15,d-812a1f9b,6gyc876,35230
+165,28,2026-06-14 20:32:27,2026-06-14,s28-2,busca,182,Pet,iPhone 15,d-812a1f9b,6gycfwq,17550
+166,28,2026-08-11 07:01:21,2026-08-11,s28-2,checkout,84,Pet,iPhone 15,d-812a1f9b,6gydw1q,15523
+167,29,2026-04-02 12:14:15,2026-04-02,s29-0,compra,76,Alimentos,iPad Air,d-85d2d0a6,6gy8wye,4778
+168,29,2026-04-22 12:15:10,2026-04-22,s29-0,page_view,121,Esportes,iPad Air,d-85d2d0a6,6gycjfs,21187
+169,29,2026-04-25 23:39:21,2026-04-25,s29-1,compra,30,Informatica,iPad Air,d-85d2d0a6,6gyg15j,29860
+170,29,2026-05-23 22:35:05,2026-05-23,s29-0,busca,25,Brinquedos,iPad Air,d-85d2d0a6,6gyc0ng,12475
+171,29,2026-06-21 21:49:10,2026-06-21,s29-1,checkout,15,Automotivo,iPad Air,d-85d2d0a6,6gycbh0,8928
+172,29,2026-07-06 15:45:55,2026-07-06,s29-3,checkout,94,Automotivo,iPad Air,d-85d2d0a6,6gybbhf,38970
+173,29,2026-07-12 00:09:20,2026-07-12,s29-2,busca,166,Esportes,iPad Air,d-85d2d0a6,6gyf658,23714
+174,29,2026-08-12 02:15:41,2026-08-12,s29-0,checkout,193,Eletronicos,iPad Air,d-85d2d0a6,6gyc8qy,36085
+175,29,2026-08-29 04:46:42,2026-08-29,s29-0,compra,165,Automotivo,iPad Air,d-85d2d0a6,6gygpj2,13310
+176,30,2026-08-16 07:53:06,2026-08-16,s30-0,compra,47,Vestuario,Web Chrome,d-c6435300,6gyg2k3,43182
+177,31,2026-03-09 12:37:42,2026-03-09,s31-3,busca,66,Ferramentas,Xiaomi Redmi Note 12,d-18318aa3,75cqmyw,25805
+178,31,2026-03-17 03:49:59,2026-03-17,s31-2,compra,167,Automotivo,Xiaomi Redmi Note 12,d-18318aa3,75ckrje,34843
+179,31,2026-04-19 06:40:35,2026-04-19,s31-1,page_view,127,Livros,Xiaomi Redmi Note 12,d-18318aa3,75chz0y,16068
+180,31,2026-04-21 01:12:32,2026-04-21,s31-4,page_view,17,Vestuario,Xiaomi Redmi Note 12,d-18318aa3,75chzbx,21038
+181,31,2026-05-16 15:00:33,2026-05-16,s31-1,add_carrinho,5,Pet,Xiaomi Redmi Note 12,d-18318aa3,75cjqp9,14951
+182,31,2026-05-24 09:40:41,2026-05-24,s31-0,compra,90,Beleza,Xiaomi Redmi Note 12,d-18318aa3,75cqg33,39670
+183,31,2026-06-10 00:57:56,2026-06-10,s31-4,add_carrinho,73,Pet,Xiaomi Redmi Note 12,d-18318aa3,75cjp0q,13192
+184,31,2026-07-17 09:53:32,2026-07-17,s31-1,add_carrinho,60,Beleza,Xiaomi Redmi Note 12,d-18318aa3,75cmhdw,24575
+185,32,2026-04-06 22:12:56,2026-04-06,s32-0,remove_carrinho,130,Beleza,Xiaomi Redmi Note 12,d-14dd5061,75cjx1f,327
+186,32,2026-04-18 17:51:10,2026-04-18,s32-0,busca,84,Pet,Xiaomi Redmi Note 12,d-14dd5061,75chs16,16277
+187,32,2026-06-01 18:24:18,2026-06-01,s32-0,remove_carrinho,21,Pet,Xiaomi Redmi Note 12,d-14dd5061,75cmv33,10434
+188,32,2026-07-04 01:34:41,2026-07-04,s32-0,compra,182,Pet,Xiaomi Redmi Note 12,d-14dd5061,75cqtz2,10816
+189,32,2026-07-17 02:59:24,2026-07-17,s32-0,ver_produto,101,Brinquedos,Xiaomi Redmi Note 12,d-14dd5061,75cmsge,12949
+190,32,2026-07-27 13:21:17,2026-07-27,s32-0,ver_produto,84,Pet,Xiaomi Redmi Note 12,d-14dd5061,75cktn0,8831
+191,32,2026-07-31 23:52:28,2026-07-31,s32-0,remove_carrinho,176,Informatica,Xiaomi Redmi Note 12,d-14dd5061,75cky4z,40256
+192,33,2026-03-17 10:40:08,2026-03-17,s33-0,busca,23,Brinquedos,Samsung Galaxy S23,d-98549f22,75cm6x8,27105
+193,33,2026-04-16 23:36:22,2026-04-16,s33-0,compra,48,Pet,Samsung Galaxy S23,d-98549f22,75ckev7,42212
+194,33,2026-05-23 23:54:29,2026-05-23,s33-1,page_view,169,Livros,Samsung Galaxy S23,d-98549f22,75cnqku,2610
+195,33,2026-05-30 09:49:56,2026-05-30,s33-0,compra,188,Livros,Samsung Galaxy S23,d-98549f22,75cmkgd,29988
+196,33,2026-06-06 12:58:15,2026-06-06,s33-0,busca,189,Eletronicos,Samsung Galaxy S23,d-98549f22,75chr4d,14863
+197,33,2026-07-18 15:30:22,2026-07-18,s33-0,busca,112,Alimentos,Samsung Galaxy S23,d-98549f22,75cjtd7,17986
+198,33,2026-08-01 22:23:55,2026-08-01,s33-0,ver_produto,115,Moveis,Samsung Galaxy S23,d-98549f22,75cmvn5,19640
+199,34,2026-03-20 07:14:52,2026-03-20,s34-0,remove_carrinho,122,Eletronicos,Samsung Galaxy S23,d-ab8cbf97,6gy9zrz,41189
+200,34,2026-04-08 01:47:45,2026-04-08,s34-0,checkout,54,Brinquedos,Samsung Galaxy S23,d-ab8cbf97,6gycjyv,36489
+201,34,2026-05-25 19:27:05,2026-05-25,s34-0,remove_carrinho,57,Eletronicos,Samsung Galaxy S23,d-ab8cbf97,6gy9nkh,29822
+202,34,2026-05-29 12:13:35,2026-05-29,s34-0,ver_produto,57,Eletronicos,Samsung Galaxy S23,d-ab8cbf97,6gydwqx,3217
+203,34,2026-07-16 14:59:44,2026-07-16,s34-0,remove_carrinho,164,Vestuario,Samsung Galaxy S23,d-ab8cbf97,6gycbt3,27075
+204,34,2026-07-29 21:09:14,2026-07-29,s34-0,checkout,27,Automotivo,Samsung Galaxy S23,d-ab8cbf97,6gyc9w0,37671
+205,34,2026-07-30 14:46:29,2026-07-30,s34-0,compra,171,Informatica,Samsung Galaxy S23,d-ab8cbf97,6gyep42,15421
+206,34,2026-08-08 22:15:08,2026-08-08,s34-0,page_view,1,Automotivo,Samsung Galaxy S23,d-ab8cbf97,6gyf65x,44408
+207,35,2026-03-07 20:01:26,2026-03-07,s35-1,add_carrinho,128,Moveis,Xiaomi Redmi Note 12,d-04aac1b7,75cqwq5,43116
+208,35,2026-04-03 11:17:16,2026-04-03,s35-1,checkout,140,Moveis,Xiaomi Redmi Note 12,d-04aac1b7,75ckth7,42164
+209,35,2026-04-19 10:33:54,2026-04-19,s35-1,remove_carrinho,200,Vestuario,Xiaomi Redmi Note 12,d-04aac1b7,75cjuux,30189
+210,35,2026-04-20 20:20:32,2026-04-20,s35-1,page_view,104,Beleza,Xiaomi Redmi Note 12,d-04aac1b7,75ckm40,23754
+211,35,2026-04-24 08:55:52,2026-04-24,s35-1,checkout,3,Alimentos,Xiaomi Redmi Note 12,d-04aac1b7,75cjv5q,12908
+212,35,2026-05-27 13:06:46,2026-05-27,s35-0,remove_carrinho,60,Beleza,Xiaomi Redmi Note 12,d-04aac1b7,75cjqd8,24469
+213,35,2026-06-18 07:06:17,2026-06-18,s35-0,busca,99,Automotivo,Xiaomi Redmi Note 12,d-04aac1b7,75cqjgm,32187
+214,35,2026-07-19 20:55:09,2026-07-19,s35-0,page_view,157,Beleza,Xiaomi Redmi Note 12,d-04aac1b7,75cmf6j,8779
+215,35,2026-07-20 15:11:40,2026-07-20,s35-1,add_carrinho,18,Ferramentas,Xiaomi Redmi Note 12,d-04aac1b7,75cjkr5,11292
+216,35,2026-07-24 11:35:17,2026-07-24,s35-1,checkout,138,Esportes,Xiaomi Redmi Note 12,d-04aac1b7,75cmqm4,11494
+217,35,2026-08-17 06:46:22,2026-08-17,s35-0,page_view,167,Automotivo,Xiaomi Redmi Note 12,d-04aac1b7,75cm2ed,10184
+218,36,2026-03-20 14:02:02,2026-03-20,s36-1,add_carrinho,117,Moveis,Samsung Galaxy A54,d-39feb99c,7h2z3ne,24023
+219,36,2026-03-30 22:59:18,2026-03-30,s36-0,page_view,144,Livros,Samsung Galaxy A54,d-39feb99c,7h2vsvg,11846
+220,36,2026-04-13 13:12:59,2026-04-13,s36-1,compra,51,Alimentos,Samsung Galaxy A54,d-39feb99c,7h2wuu9,44221
+221,36,2026-04-25 08:22:29,2026-04-25,s36-1,checkout,15,Automotivo,Samsung Galaxy A54,d-39feb99c,7h2zhwv,30030
+222,36,2026-04-25 23:18:06,2026-04-25,s36-1,remove_carrinho,7,Eletronicos,Samsung Galaxy A54,d-39feb99c,7h2wgvk,25991
+223,36,2026-05-01 14:59:32,2026-05-01,s36-0,add_carrinho,100,Ferramentas,Samsung Galaxy A54,d-39feb99c,7h2vd2r,21428
+224,36,2026-05-13 09:47:29,2026-05-13,s36-1,compra,128,Moveis,Samsung Galaxy A54,d-39feb99c,7h2vkvs,35763
+225,36,2026-07-19 05:11:27,2026-07-19,s36-1,remove_carrinho,93,Esportes,Samsung Galaxy A54,d-39feb99c,7h2wx0n,12084
+226,36,2026-08-23 17:13:00,2026-08-23,s36-1,busca,76,Alimentos,Samsung Galaxy A54,d-39feb99c,7h2ys14,37296
+227,37,2026-05-07 00:20:35,2026-05-07,s37-0,add_carrinho,77,Eletronicos,iPad Air,d-d5ca69ab,6gycj9q,8823
+228,38,2026-03-14 10:27:48,2026-03-14,s38-0,page_view,8,Automotivo,Pixel 8,d-6070b6a1,75cqf7g,30873
+229,38,2026-04-22 16:52:11,2026-04-22,s38-1,ver_produto,88,Beleza,Pixel 8,d-6070b6a1,75chu0z,20448
+230,38,2026-05-24 01:45:18,2026-05-24,s38-0,page_view,139,Automotivo,Pixel 8,d-6070b6a1,75cmtvh,7583
+231,38,2026-06-28 20:35:54,2026-06-28,s38-0,add_carrinho,65,Eletronicos,Pixel 8,d-6070b6a1,75ckdf8,5175
+232,38,2026-07-13 07:40:11,2026-07-13,s38-0,page_view,12,Moveis,Pixel 8,d-6070b6a1,75chu09,42570
+233,38,2026-07-17 06:39:14,2026-07-17,s38-0,add_carrinho,180,Informatica,Pixel 8,d-6070b6a1,75cjjkk,33609
+234,38,2026-08-22 07:25:46,2026-08-22,s38-0,checkout,100,Ferramentas,Pixel 8,d-6070b6a1,75cjjqp,27136
+235,39,2026-04-24 23:20:15,2026-04-24,s39-1,checkout,87,Beleza,iPhone 13,d-692e07b6,6gydx72,41086
+236,39,2026-07-27 08:25:05,2026-07-27,s39-2,busca,6,Vestuario,iPhone 13,d-692e07b6,6gyf0pk,16632
+237,40,2026-04-11 05:42:33,2026-04-11,s40-1,compra,146,Beleza,Samsung Galaxy A54,d-88b4f474,75cjqv5,10518
+238,40,2026-05-05 07:21:56,2026-05-05,s40-1,add_carrinho,25,Brinquedos,Samsung Galaxy A54,d-88b4f474,75cnrx0,40282
