@@ -160,8 +160,14 @@ Um chamado que so tem artigo tambem recebe a dica de apoio.
 
 ### Artigos do Medium
 
-O catalogo do Medium e um `.tsv` com cabecalho `data`, `titulo`, `url` (linhas
-vazias e sem data sao aceitas). O **id** de um artigo e o codigo hexadecimal no fim
+O catalogo do Medium e um `.tsv` com cabecalho; as colunas sao lidas pelo **nome**
+(`data`, `uso`, `titulo`, `url`), em qualquer ordem, e linhas vazias e sem data sao
+aceitas. A copia atual (`medium_2026-12-18.tsv`) e o export completo: 48 artigos,
+com `uso` = `curso` (27), `liga` (4), `fora` (11) ou `ingles-duplicado` (6). **So
+artigo com `uso=curso` entra em curso**: um id com outro uso reprova na conferencia
+e na geracao, com a mensagem "artigo <id> tem uso '<uso>' no catalogo do Medium (so
+uso=curso entra em curso)". Um catalogo sem a coluna `uso` (formato antigo: `data`,
+`titulo`, `url`) continua valendo e aceita todo artigo dele. O **id** de um artigo e o codigo hexadecimal no fim
 da URL (ex.: `7c64a1560619`); titulo e URL saem sempre verbatim do catalogo. No
 `videos.yml`, aponte o catalogo e ponha os ids em chaves proprias (mesma forma das
 chaves de video, so ids):
@@ -183,7 +189,8 @@ O link do artigo e a URL do catalogo, marcada "— artigo". O artigo vem depois 
 videos da mesma secao. Uma etapa com artigo passa a se chamar "Vídeos e artigos
 desta etapa" (so artigo: "Artigos desta etapa"); a introducao de aprofundar com
 artigo passa a "Aulas e artigos mais longos, ...". Um id de artigo fora do
-catalogo do Medium (ou um id de video posto como artigo) reprova na conferencia, e
+catalogo do Medium, com uso diferente de curso (quando ha a coluna) ou um id de
+video posto como artigo reprova na conferencia, e
 artigos sem `catalogo_medium` tambem. Nao ha teste de link para o Medium (ele
 devolve 403 a clientes automaticos); a prova e o id estar no catalogo.
 

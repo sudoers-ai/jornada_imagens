@@ -328,5 +328,98 @@ class TestArtigos(Base):
         self.assertEqual(gv.processar(self.pasta, conferir=True), 1)
 
 
+# Catalogo do Medium com a coluna uso (formato do export completo). Colunas
+# lidas pelo NOME do cabecalho: aqui a ordem e outra de proposito.
+MEDIUM_USO = (
+    "uso\tdata\turl\ttitulo\n"
+    "curso\t2026-12-14\thttps://medium.com/@autor/artigo-um-o-conceito-7c64a1560619\tArtigo Um: O Conceito\n"
+    "liga\t2026-12-10\thttps://medium.com/@autor/artigo-da-liga-172bf7d74f24\tArtigo da Liga\n"
+    "fora\t2022-03-26\thttps://medium.com/@autor/artigo-de-opiniao-abcdef012345\tArtigo de opiniao\n"
+    "ingles-duplicado\t2022-03-26\thttps://medium.com/@autor/same-article-0123456789ab\tSame article\n"
+)
+ART_LIGA = "172bf7d74f24"
+ART_FORA = "abcdef012345"
+ART_EN = "0123456789ab"
+
+
+class TestUsoDoArtigo(Base):
+    def setUp(self):
+        super().setUp()
+        self._escrever("videos/medium.tsv", MEDIUM_USO)
+
+    def _yml(self, aid, chave="artigos_chamados:\n  j1:\n"):
+        return (VIDEOS_YML.replace("catalogo: videos/cat.tsv\n",
+                                   "catalogo: videos/cat.tsv\ncatalogo_medium: videos/medium.tsv\n")
+                + chave + "    - %s\n" % aid)
+
+    def test_colunas_lidas_pelo_nome_do_cabecalho(self):
+        cm = gv.ler_catalogo_medium(os.path.join(self.pasta, "videos/medium.tsv"))
+        self.assertEqual(cm[ART1], ("Artigo Um: O Conceito",
+                                    "https://medium.com/@autor/artigo-um-o-conceito-7c64a1560619"))
+        self.assertEqual(len(cm), 4)
+
+    def test_artigo_de_curso_passa_e_gera(self):
+        self._escrever("videos.yml", self._yml(ART1))
+        self.assertEqual(gv.processar(self.pasta, conferir=False), 0)
+        self.assertIn("[Artigo Um: O Conceito](https://medium.com/@autor/artigo-um-o-conceito-7c64a1560619) — artigo",
+                      self._ler("cenarios/j1/chamado.md"))
+        self.assertEqual(gv.processar(self.pasta, conferir=True), 0)
+
+    def test_artigo_com_uso_liga_reprova_e_nao_grava(self):
+        self._escrever("videos.yml", self._yml(ART_LIGA))
+        antes = self._ler("cenarios/j1/chamado.md")
+        self.assertEqual(gv.processar(self.pasta, conferir=True), 1)
+        self.assertEqual(gv.processar(self.pasta, conferir=False), 1)
+        self.assertEqual(self._ler("cenarios/j1/chamado.md"), antes)
+
+    def test_artigo_com_uso_fora_ou_ingles_duplicado_reprova(self):
+        for aid in (ART_FORA, ART_EN):
+            self._escrever("videos.yml", self._yml(aid, "artigos_etapas:\n  01_a:\n"))
+            self.assertEqual(gv.processar(self.pasta, conferir=True), 1, aid)
+            self._escrever("videos.yml", self._yml(aid, "artigos_aprofundar:\n  Tema B:\n"))
+            self.assertEqual(gv.processar(self.pasta, conferir=False), 1, aid)
+
+    def test_mensagem_diz_o_uso_e_o_id(self):
+        import contextlib
+        import io
+        self._escrever("videos.yml", self._yml(ART_LIGA))
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            gv.processar(self.pasta, conferir=True)
+        saida = buf.getvalue()
+        self.assertIn(ART_LIGA, saida)
+        self.assertIn("uso 'liga'", saida)
+        self.assertIn("so uso=curso", saida)
+        self.assertIn("REPROVADO", saida)
+
+    def test_id_fora_do_catalogo_continua_reprovando(self):
+        self._escrever("videos.yml", self._yml("000000000000"))
+        self.assertEqual(gv.processar(self.pasta, conferir=True), 1)
+
+    def test_catalogo_sem_coluna_uso_continua_funcionando(self):
+        # o catalogo antigo (data, titulo, url) vale: todo artigo e aceito
+        self._escrever("videos/medium.tsv", MEDIUM)
+        self._escrever("videos.yml", self._yml(ART2))
+        self.assertEqual(gv.processar(self.pasta, conferir=False), 0)
+        self.assertEqual(gv.processar(self.pasta, conferir=True), 0)
+
+
+class TestCatalogoCompletoDoMedium(unittest.TestCase):
+    CAMINHO = os.path.join(COMUM, "videos", "medium_2026-12-18.tsv")
+
+    def test_export_completo_tem_48_artigos_e_27_de_curso(self):
+        with open(self.CAMINHO, encoding="utf-8") as f:
+            linhas = [l.rstrip("\r\n").split("\t") for l in f if l.strip()]
+        self.assertEqual(linhas[0], ["data", "uso", "titulo", "url"])
+        usos = [l[1] for l in linhas[1:]]
+        self.assertEqual(len(usos), 48)
+        self.assertEqual(usos.count("curso"), 27)
+        self.assertEqual(usos.count("liga"), 4)
+        self.assertEqual(usos.count("fora"), 11)
+        self.assertEqual(usos.count("ingles-duplicado"), 6)
+        # o gerador acha o id de todos, sem repetir
+        self.assertEqual(len(gv.ler_catalogo_medium(self.CAMINHO)), 48)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
