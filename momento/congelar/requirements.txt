@@ -1,0 +1,5 @@
+# Mesmas versoes que os cursos usam hoje (mesmo universo da Liga).
+# O gerador canonico importa apenas Faker; numpy entra so para registrar a
+# mesma versao dos cursos no MOMENTO.json.
+Faker==33.1.0
+numpy==2.1.3

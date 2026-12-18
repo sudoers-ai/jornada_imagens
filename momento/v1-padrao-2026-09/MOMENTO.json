@@ -1,0 +1,305 @@
+{
+  "arquivos": {
+    "auditoria_pedidos.csv": {
+      "bytes": 210349,
+      "colunas": [
+        "id_pedido",
+        "dispositivo",
+        "geohash",
+        "telefone"
+      ],
+      "contagem": 5000,
+      "ordenado_por": [
+        "id_pedido"
+      ],
+      "sha256": "9e13644dd4867e97f4a1dd0077ff41e78bca8c2dca00de115b583cc4238ac2c2"
+    },
+    "carga_oltp.sql": {
+      "bytes": 3144315,
+      "sha256": "6facd82e8ba7d2bf236e3bd5da22c08642d22416c012948ea0ced1d0a1d7bf26"
+    },
+    "categorias.csv": {
+      "bytes": 139,
+      "colunas": [
+        "id",
+        "descricao"
+      ],
+      "contagem": 12,
+      "ordenado_por": [
+        "id"
+      ],
+      "sha256": "8f7c276d76918075521ed667cab1c2065fcd51df101073f7aef93ccc638e8a6b"
+    },
+    "itens_pedidos.csv": {
+      "bytes": 275051,
+      "colunas": [
+        "id_pedido",
+        "id_produto",
+        "qtde",
+        "valor_total"
+      ],
+      "contagem": 14976,
+      "ordenado_por": [
+        "id_pedido",
+        "id_produto"
+      ],
+      "sha256": "6093a9c2143742e59d2d37fad45d10aabe794fcec04d00b8306da5e5736261a3"
+    },
+    "pedidos.csv": {
+      "bytes": 186401,
+      "colunas": [
+        "id",
+        "id_pessoa",
+        "dt_venda",
+        "valor_total"
+      ],
+      "contagem": 5000,
+      "ordenado_por": [
+        "id"
+      ],
+      "sha256": "22012f82764bef09438c15e727002950446ec0d1c65ec2e9b680c55b6627a424"
+    },
+    "pessoas.csv": {
+      "bytes": 16806,
+      "colunas": [
+        "id",
+        "nome",
+        "sexo",
+        "dt_nasc"
+      ],
+      "contagem": 500,
+      "ordenado_por": [
+        "id"
+      ],
+      "sha256": "68821a64b21f8aeea07684bccd66e2fc3b49ced1195df8c136b63d63840a754e"
+    },
+    "produtos.csv": {
+      "bytes": 6473,
+      "colunas": [
+        "id",
+        "id_categoria",
+        "descricao",
+        "valor_unit"
+      ],
+      "contagem": 200,
+      "ordenado_por": [
+        "id"
+      ],
+      "sha256": "13c20965380ddc8100b2b772ca0668c79c4fb9119c3c92a673cdad8a90dddaef"
+    },
+    "universo/aneis_fraude.csv": {
+      "bytes": 239,
+      "colunas": [
+        "id_anel",
+        "dispositivo",
+        "device_id",
+        "telefone"
+      ],
+      "contagem": 6,
+      "ordenado_por": [
+        "id_anel"
+      ],
+      "sha256": "0d2f9829d6c2d97c15ca551e15542145ffe4ff4a968c477375d8651a2600caeb"
+    },
+    "universo/aneis_fraude_membros.csv": {
+      "bytes": 170,
+      "colunas": [
+        "id_anel",
+        "id_pessoa"
+      ],
+      "contagem": 30,
+      "ordenado_por": [
+        "id_anel",
+        "id_pessoa"
+      ],
+      "sha256": "53693adb2954795a1d242d9a036c98c7269673059c8dd5e8f32021b955d130da"
+    },
+    "universo/categorias.csv": {
+      "bytes": 740,
+      "colunas": [
+        "id",
+        "descricao",
+        "atributos_esperados"
+      ],
+      "contagem": 12,
+      "ordenado_por": [
+        "id"
+      ],
+      "sha256": "ae6a087298732f979abd35e6f989b3207a25ba89c5e518b856ec69626c5224c1"
+    },
+    "universo/dispositivos.csv": {
+      "bytes": 17825,
+      "colunas": [
+        "device_id",
+        "modelo",
+        "so",
+        "qtd_donos",
+        "compartilhado"
+      ],
+      "contagem": 506,
+      "ordenado_por": [
+        "device_id"
+      ],
+      "sha256": "1da6d27443b67954ff2b784acad9be2d1e75c5e270b5af49cff89c39ce3eb161"
+    },
+    "universo/eventos.csv": {
+      "bytes": 344647,
+      "colunas": [
+        "id",
+        "id_pessoa",
+        "ts",
+        "dia",
+        "id_sessao",
+        "tipo_evento",
+        "id_produto",
+        "categoria",
+        "dispositivo",
+        "device_id",
+        "geohash",
+        "duracao_ms"
+      ],
+      "contagem": 3210,
+      "ordenado_por": [
+        "id"
+      ],
+      "sha256": "68a8ec277a3701893a2e46ae53bee47e581833d77c9a8783447f9b400f71c97f"
+    },
+    "universo/itens_pedidos.csv": {
+      "bytes": 810649,
+      "colunas": [
+        "id_pedido",
+        "id_produto",
+        "descricao",
+        "categoria",
+        "qtde",
+        "valor_unit",
+        "valor_total"
+      ],
+      "contagem": 14976,
+      "ordenado_por": [
+        "id_pedido",
+        "id_produto"
+      ],
+      "sha256": "381f8a24f31d16520c46215ae728611de2973a8376aae38c3aa5eb2cee5782fa"
+    },
+    "universo/pedidos.csv": {
+      "bytes": 572594,
+      "colunas": [
+        "id",
+        "id_pessoa",
+        "dt_venda",
+        "valor_total",
+        "fraude",
+        "motivo_fraude",
+        "geohash",
+        "lat",
+        "lon",
+        "dispositivo",
+        "device_id",
+        "uf",
+        "telefone"
+      ],
+      "contagem": 5000,
+      "ordenado_por": [
+        "id"
+      ],
+      "sha256": "fa5b6388b7de6162cb12e753c50d036541048366dabcf63fc4c7face4e2981a0"
+    },
+    "universo/pessoas.csv": {
+      "bytes": 77234,
+      "colunas": [
+        "id",
+        "nome",
+        "sexo",
+        "dt_nasc",
+        "cpf",
+        "email",
+        "telefone",
+        "uf",
+        "cidade",
+        "dispositivo_padrao",
+        "device_id",
+        "created_at"
+      ],
+      "contagem": 500,
+      "ordenado_por": [
+        "id"
+      ],
+      "sha256": "d86025f8fa7a2775dd24328434656bf4bbd7eb3690ac1bbe451ff3bc735a87f4"
+    },
+    "universo/produtos.csv": {
+      "bytes": 25431,
+      "colunas": [
+        "id",
+        "id_categoria",
+        "categoria",
+        "descricao",
+        "valor_unit",
+        "atributos",
+        "estoque",
+        "ativo"
+      ],
+      "contagem": 200,
+      "ordenado_por": [
+        "id"
+      ],
+      "sha256": "905361f7fd042d476ff04084a543b1dcd955a4c69491a105d5b37b2310ac2001"
+    },
+    "universo/reviews.csv": {
+      "bytes": 178678,
+      "colunas": [
+        "id",
+        "id_produto",
+        "id_pessoa",
+        "id_pedido",
+        "nota",
+        "titulo",
+        "comentario",
+        "compra_verificada",
+        "created_at"
+      ],
+      "contagem": 1497,
+      "ordenado_por": [
+        "id"
+      ],
+      "sha256": "7b68ced3533ea1e2ad4c1489b3bfbd827da06aa5e897f5409c5a1f052f03d683"
+    }
+  },
+  "data": "2026-09-01",
+  "gerador": {
+    "arquivo": "liga_sudoers_gen.py",
+    "md5": "c3dfeabc068088781c6dcab709f8831b"
+  },
+  "nome": "v1-padrao-2026-09",
+  "resumo": {
+    "aneis_fraude": 6,
+    "categorias": 12,
+    "dispositivos": 506,
+    "eventos_clickstream": 3210,
+    "fraude_por_motivo": {
+      "dispositivo_compartilhado": 112,
+      "geolocalizacao": 46,
+      "troca_dispositivo": 77
+    },
+    "itens_pedidos": 14976,
+    "pedidos": 5000,
+    "pedidos_fraudulentos": 235,
+    "pessoas": 500,
+    "produtos": 200,
+    "reviews": 1497,
+    "semente": 42,
+    "taxa_fraude_pct": 4.7
+  },
+  "semente": 42,
+  "tamanhos": {
+    "pedidos": 5000,
+    "pessoas": 500,
+    "produtos": 200
+  },
+  "universo": "v1",
+  "versoes": {
+    "faker": "33.1.0",
+    "numpy": "2.1.3",
+    "python": "3.11.18"
+  }
+}
