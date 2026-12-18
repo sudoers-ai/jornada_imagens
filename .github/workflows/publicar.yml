@@ -20,6 +20,10 @@ on:
         description: "Etiqueta de ENSAIO (ex. 2027.1-ensaio1). Vazio = publica a tag de ciclo (so com a familia inteira no main)."
         type: string
         default: ""
+      imagem:
+        description: "Publicar SO esta imagem (ex. liga-spark) na tag de ciclo, sem as outras. Vazio = todas. So com etiqueta vazia."
+        type: string
+        default: ""
       spark_medir:
         description: "Medir a liga-spark nas duas versoes (3.5.x e 4.x): tamanho e tempo de build, em etiquetas de ensaio separadas"
         type: boolean
@@ -50,6 +54,7 @@ jobs:
       spark_medir: ${{ steps.calc.outputs.spark_medir }}
       ensaio: ${{ steps.calc.outputs.ensaio }}
       tem_base: ${{ steps.calc.outputs.tem_base }}
+      imagem: ${{ steps.calc.outputs.imagem }}
     steps:
       - uses: actions/checkout@v4
       - id: calc
@@ -62,9 +67,11 @@ jobs:
 
           etiqueta=""
           spark_medir="false"
+          imagem=""
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             etiqueta="${{ inputs.etiqueta }}"
             spark_medir="${{ inputs.spark_medir }}"
+            imagem="${{ inputs.imagem }}"
           fi
 
           # ENSAIO = disparo a mao com etiqueta preenchida; nao gasta a tag de ciclo.
@@ -115,7 +122,13 @@ jobs:
             echo "spark_version=${SPARK_VERSION:-}"
             echo "build_spark=$build_spark"
             echo "plataformas=$plataformas"
+            echo "imagem=$imagem"
           } >> "$GITHUB_OUTPUT"
+
+          if [ -n "$imagem" ] && [ "$ensaio" = "true" ]; then
+            echo "::error::'imagem' so com etiqueta vazia (publicacao da tag de ciclo), nao em ensaio"
+            exit 1
+          fi
 
           if [ "$ensaio" = "true" ]; then
             echo "::notice::ENSAIO '$tag' (nao gasta a tag de ciclo $FAMILIA)"
@@ -136,6 +149,7 @@ jobs:
   # ---- camada por camada: python -> base -> jupyter -> {spark, ia} ----
   python:
     needs: prep
+    if: ${{ needs.prep.outputs.imagem == '' || needs.prep.outputs.imagem == 'liga-python' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -153,8 +167,9 @@ jobs:
     needs: [prep, python]
     # Sem a pasta da base no ramo, nada a construir: pula (e com ela pulam
     # jupyter, ia e spark, que dela dependem). No fluxo de ciclo a prep ja
-    # exige a base presente, entao aqui so pula em ensaio.
-    if: ${{ needs.prep.outputs.tem_base == 'true' }}
+    # exige a base presente, entao aqui so pula em ensaio. Em modo imagem=,
+    # roda so quando selecionada (a camada de baixo vem do registro).
+    if: ${{ needs.prep.outputs.imagem == 'liga-base' || (needs.prep.outputs.imagem == '' && success() && needs.prep.outputs.tem_base == 'true') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -170,6 +185,7 @@ jobs:
 
   jupyter:
     needs: [prep, base]
+    if: ${{ needs.prep.outputs.imagem == 'liga-jupyter' || (needs.prep.outputs.imagem == '' && success()) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -185,7 +201,10 @@ jobs:
 
   spark:
     needs: [prep, jupyter]
-    if: ${{ needs.prep.outputs.build_spark == 'true' }}
+    # So quando ha SPARK_VERSION (decisao do dono). Em modo imagem=liga-spark,
+    # publica SO a liga-spark na tag de ciclo (a liga-jupyter vem do registro);
+    # a trava "tag ja existe" impede republicar se a liga-spark:<ciclo> ja saiu.
+    if: ${{ needs.prep.outputs.build_spark == 'true' && (needs.prep.outputs.imagem == 'liga-spark' || (needs.prep.outputs.imagem == '' && success())) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -253,6 +272,7 @@ jobs:
 
   ia:
     needs: [prep, jupyter]
+    if: ${{ needs.prep.outputs.imagem == 'liga-ia' || (needs.prep.outputs.imagem == '' && success()) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -269,6 +289,7 @@ jobs:
   # ---- em paralelo: airflow, linux, ollama ----
   airflow:
     needs: prep
+    if: ${{ needs.prep.outputs.imagem == '' || needs.prep.outputs.imagem == 'liga-airflow' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -284,6 +305,7 @@ jobs:
 
   linux:
     needs: prep
+    if: ${{ needs.prep.outputs.imagem == '' || needs.prep.outputs.imagem == 'liga-linux' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -299,6 +321,7 @@ jobs:
 
   ollama:
     needs: prep
+    if: ${{ needs.prep.outputs.imagem == '' || needs.prep.outputs.imagem == 'liga-ollama' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -314,7 +337,7 @@ jobs:
   # Um momento publicado e imutavel; nao se gasta num ensaio.
   momentos:
     needs: prep
-    if: ${{ needs.prep.outputs.ensaio != 'true' }}
+    if: ${{ needs.prep.outputs.ensaio != 'true' && (needs.prep.outputs.imagem == '' || needs.prep.outputs.imagem == 'liga-dados') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

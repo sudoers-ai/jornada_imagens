@@ -13,11 +13,17 @@ import sys
 
 
 def digest_de(ref):
-    saida = subprocess.check_output(
-        ["docker", "buildx", "imagetools", "inspect",
-         "--format", "{{json .Manifest.Digest}}", ref],
-        text=True,
-    )
+    """Le o digest do registro. Devolve None se a imagem ainda nao existe
+    (ex.: a liga-spark fica fora do push de ciclo e sai depois, so a mao)."""
+    try:
+        saida = subprocess.check_output(
+            ["docker", "buildx", "imagetools", "inspect",
+             "--format", "{{json .Manifest.Digest}}", ref],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        )
+    except subprocess.CalledProcessError:
+        return None
     return saida.strip().strip('"')
 
 
@@ -38,8 +44,12 @@ def main():
         nossa = ref.startswith("ghcr.io/sudoers-ai/")
         if nossa and not tem_digest and ref.endswith(":" + ciclo):
             dig = digest_de(ref)
-            print("lock:", ref, "->", dig)
-            novas.append(ref + "  " + dig + "\n")
+            if dig:
+                print("lock:", ref, "->", dig)
+                novas.append(ref + "  " + dig + "\n")
+            else:
+                print("lock: ainda nao publicada, deixo sem digest:", ref)
+                novas.append(linha if linha.endswith("\n") else linha + "\n")
         else:
             novas.append(linha if linha.endswith("\n") else linha + "\n")
 
