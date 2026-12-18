@@ -194,6 +194,30 @@ video posto como artigo reprova na conferencia, e
 artigos sem `catalogo_medium` tambem. Nao ha teste de link para o Medium (ele
 devolve 403 a clientes automaticos); a prova e o id estar no catalogo.
 
+### Desafio Bilingue
+
+A chave `desafio_bilingue` do `videos.yml` lista ids de artigo **em ingles**. O
+gerador poe, no fim da secao "Para aprofundar" do README do curso (criada se o
+curso nao tiver aprofundar), o convite do desafio e o link de cada artigo
+(titulo e URL verbatim do catalogo do Medium):
+
+```yaml
+catalogo_medium: ferramentas/familia/videos/medium_2026-12-18.tsv
+desafio_bilingue:
+  - 66fec7ee8b6f
+```
+
+O texto e sempre este (uma vez, mesmo com varios artigos), e nao promete tokens:
+e so a insignia.
+
+> 🇬🇧 Desafio Bilíngue: leia este artigo em inglês e converse sobre ele com o Cogno, em inglês, para ganhar a insígnia Bilíngue.
+
+So entram artigos com `uso=ingles-duplicado` e o artigo "Why a Data Mart?"
+(`9fc79c5e6d60`, `uso=curso`, escrito em ingles). Qualquer outro id (de curso, liga,
+fora, ou fora do catalogo) reprova na geracao e na conferencia, dizendo o id e o uso.
+Um artigo que ja esta em `artigos_aprofundar` e passa para o desafio sai de la (o
+gerador nao tira da lista sozinho). Rodar de novo nao muda nada.
+
 ### O catalogo
 
 A fonte dos titulos e das origens e um `.tsv` de tres colunas (id, titulo,

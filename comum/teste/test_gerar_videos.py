@@ -404,6 +404,105 @@ class TestUsoDoArtigo(Base):
         self.assertEqual(gv.processar(self.pasta, conferir=True), 0)
 
 
+# Desafio Bilingue: so ingles-duplicado, mais "Why a Data Mart?" (uso=curso, em ingles).
+MEDIUM_DESAFIO = (
+    "data\tuso\ttitulo\turl\n"
+    "2022-03-26\tingles-duplicado\tSame article\thttps://medium.com/@autor/same-article-0123456789ab\n"
+    "2022-06-15\tingles-duplicado\tAnother one\thttps://medium.com/@autor/another-one-da045d46822\n"
+    "2025-02-09\tcurso\tWhy a Data Mart?\thttps://medium.com/@autor/why-a-data-mart-9fc79c5e6d60\n"
+    "2026-12-14\tcurso\tArtigo Um: O Conceito\thttps://medium.com/@autor/artigo-um-o-conceito-7c64a1560619\n"
+    "2026-12-10\tliga\tArtigo da Liga\thttps://medium.com/@autor/artigo-da-liga-172bf7d74f24\n"
+    "2022-03-26\tfora\tArtigo de opiniao\thttps://medium.com/@autor/artigo-de-opiniao-abcdef012345\n"
+)
+DESAFIO_TEXTO = ("🇬🇧 Desafio Bilíngue: leia este artigo em inglês e converse sobre ele com o Cogno, "
+                 "em inglês, para ganhar a insígnia Bilíngue.")
+
+
+class TestDesafioBilingue(Base):
+    def setUp(self):
+        super().setUp()
+        self._escrever("videos/medium.tsv", MEDIUM_DESAFIO)
+
+    def _yml(self, ids, base=VIDEOS_YML, extra=""):
+        return (base.replace("catalogo: videos/cat.tsv\n",
+                             "catalogo: videos/cat.tsv\ncatalogo_medium: videos/medium.tsv\n")
+                + extra + "desafio_bilingue:\n" + "".join("  - %s\n" % i for i in ids))
+
+    def test_bloco_dentro_do_para_aprofundar_com_texto_exato_e_link(self):
+        self._escrever("videos.yml", self._yml(["0123456789ab"]))
+        self.assertEqual(gv.processar(self.pasta, conferir=False), 0)
+        readme = self._ler("README.md")
+        self.assertIn(DESAFIO_TEXTO, readme)
+        self.assertIn("- [Same article](https://medium.com/@autor/same-article-0123456789ab)", readme)
+        ini, fim = readme.index("<!-- videos:inicio aprofundar -->"), readme.index("<!-- videos:fim aprofundar -->")
+        self.assertTrue(ini < readme.index(DESAFIO_TEXTO) < fim)
+        # depois dos temas da secao, e o link logo apos o texto
+        self.assertLess(readme.index("Aula de Playlist"), readme.index(DESAFIO_TEXTO))
+        self.assertLess(readme.index(DESAFIO_TEXTO), readme.index("Same article"))
+        self.assertNotIn("token", readme.lower())
+
+    def test_idempotente(self):
+        self._escrever("videos.yml", self._yml(["0123456789ab", "da045d46822"]))
+        gv.processar(self.pasta, conferir=False)
+        antes = self._ler("README.md")
+        self.assertEqual(gv.processar(self.pasta, conferir=False), 0)
+        self.assertEqual(self._ler("README.md"), antes)
+        self.assertEqual(gv.processar(self.pasta, conferir=True), 0)
+        self.assertEqual(antes.count(DESAFIO_TEXTO), 1)
+
+    def test_dois_artigos_um_texto_e_dois_links_na_ordem(self):
+        self._escrever("videos.yml", self._yml(["da045d46822", "9fc79c5e6d60"]))
+        gv.processar(self.pasta, conferir=False)
+        readme = self._ler("README.md")
+        self.assertEqual(readme.count(DESAFIO_TEXTO), 1)
+        self.assertLess(readme.index("Another one"), readme.index("Why a Data Mart?"))
+        self.assertIn("- [Why a Data Mart?](https://medium.com/@autor/why-a-data-mart-9fc79c5e6d60)", readme)
+
+    def test_cria_a_secao_quando_o_curso_nao_tem_aprofundar(self):
+        yml = self._yml(["0123456789ab"], base=VIDEOS_YML.replace("aprofundar:\n  Tema B:\n    - pl1\n", ""))
+        self._escrever("videos.yml", yml)
+        self._escrever("README.md", "# Curso\n\nintro\n")
+        self.assertEqual(gv.processar(self.pasta, conferir=False), 0)
+        readme = self._ler("README.md")
+        self.assertIn("<!-- videos:inicio aprofundar -->\n## Para aprofundar\n\n" + DESAFIO_TEXTO, readme)
+        self.assertNotIn("Aulas mais longas", readme)
+        self.assertEqual(gv.processar(self.pasta, conferir=True), 0)
+
+    def test_artigo_de_curso_comum_no_desafio_reprova_e_nao_grava(self):
+        import contextlib
+        import io
+        for aid in ("7c64a1560619", "172bf7d74f24", "abcdef012345"):
+            self._escrever("videos.yml", self._yml([aid]))
+            antes = self._ler("README.md")
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                self.assertEqual(gv.processar(self.pasta, conferir=False), 1, aid)
+                self.assertEqual(gv.processar(self.pasta, conferir=True), 1, aid)
+            self.assertEqual(self._ler("README.md"), antes)
+            self.assertIn(aid, buf.getvalue())
+            self.assertIn("desafio_bilingue", buf.getvalue())
+            self.assertIn("ingles-duplicado", buf.getvalue())
+
+    def test_id_fora_do_catalogo_e_sem_catalogo_medium_reprovam(self):
+        self._escrever("videos.yml", self._yml(["000000000000"]))
+        self.assertEqual(gv.processar(self.pasta, conferir=True), 1)
+        self._escrever("videos.yml", VIDEOS_YML + "desafio_bilingue:\n  - 0123456789ab\n")
+        self.assertEqual(gv.processar(self.pasta, conferir=True), 1)
+
+    def test_conferir_pega_edicao_a_mao_do_bloco(self):
+        self._escrever("videos.yml", self._yml(["0123456789ab"]))
+        gv.processar(self.pasta, conferir=False)
+        self._escrever("README.md", self._ler("README.md").replace("Desafio Bilíngue", "Desafio"))
+        self.assertEqual(gv.processar(self.pasta, conferir=True), 1)
+
+    def test_convive_com_artigos_aprofundar(self):
+        extra = "artigos_aprofundar:\n  Tema B:\n    - 7c64a1560619\n"
+        self._escrever("videos.yml", self._yml(["0123456789ab"], extra=extra))
+        self.assertEqual(gv.processar(self.pasta, conferir=False), 0)
+        readme = self._ler("README.md")
+        self.assertLess(readme.index("Artigo Um"), readme.index(DESAFIO_TEXTO))
+
+
 class TestCatalogoCompletoDoMedium(unittest.TestCase):
     CAMINHO = os.path.join(COMUM, "videos", "medium_2026-12-18.tsv")
 
