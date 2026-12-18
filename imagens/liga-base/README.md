@@ -5,7 +5,7 @@ Imagem base da Liga Sudoers (familia 2027.1). Faz `FROM` da liga-python
 acrescenta pacotes de sistema, bibliotecas e o gerador. As outras imagens
 dos cursos (a comecar pela liga-jupyter) fazem `FROM` desta, pela tag local.
 
-Tag local: `ghcr.io/sudoers-ai/liga-base:2027.1`. Faz `FROM ghcr.io/sudoers-ai/liga-python:2027.1`.
+Tag local: `ghcr.io/sudoers-ai/liga-base:2027.1`. Faz `FROM ghcr.io/sudoers-ai/liga-python:${FAMILIA}` (a familia entra pelo build-arg `FAMILIA`, com padrao `2027.1`).
 
 ## O que tem
 
