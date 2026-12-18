@@ -1,0 +1,109 @@
+{
+  "arquivos": {
+    "auditoria_pedidos.csv": {
+      "bytes": 210349,
+      "colunas": [
+        "id_pedido",
+        "dispositivo",
+        "geohash",
+        "telefone"
+      ],
+      "contagem": 5000,
+      "ordenado_por": [
+        "id_pedido"
+      ],
+      "sha256": "9e13644dd4867e97f4a1dd0077ff41e78bca8c2dca00de115b583cc4238ac2c2"
+    },
+    "carga_oltp.sql": {
+      "bytes": 3144315,
+      "sha256": "6facd82e8ba7d2bf236e3bd5da22c08642d22416c012948ea0ced1d0a1d7bf26"
+    },
+    "categorias.csv": {
+      "bytes": 139,
+      "colunas": [
+        "id",
+        "descricao"
+      ],
+      "contagem": 12,
+      "ordenado_por": [
+        "id"
+      ],
+      "sha256": "8f7c276d76918075521ed667cab1c2065fcd51df101073f7aef93ccc638e8a6b"
+    },
+    "itens_pedidos.csv": {
+      "bytes": 275051,
+      "colunas": [
+        "id_pedido",
+        "id_produto",
+        "qtde",
+        "valor_total"
+      ],
+      "contagem": 14976,
+      "ordenado_por": [
+        "id_pedido",
+        "id_produto"
+      ],
+      "sha256": "6093a9c2143742e59d2d37fad45d10aabe794fcec04d00b8306da5e5736261a3"
+    },
+    "pedidos.csv": {
+      "bytes": 186401,
+      "colunas": [
+        "id",
+        "id_pessoa",
+        "dt_venda",
+        "valor_total"
+      ],
+      "contagem": 5000,
+      "ordenado_por": [
+        "id"
+      ],
+      "sha256": "22012f82764bef09438c15e727002950446ec0d1c65ec2e9b680c55b6627a424"
+    },
+    "pessoas.csv": {
+      "bytes": 16806,
+      "colunas": [
+        "id",
+        "nome",
+        "sexo",
+        "dt_nasc"
+      ],
+      "contagem": 500,
+      "ordenado_por": [
+        "id"
+      ],
+      "sha256": "68821a64b21f8aeea07684bccd66e2fc3b49ced1195df8c136b63d63840a754e"
+    },
+    "produtos.csv": {
+      "bytes": 6473,
+      "colunas": [
+        "id",
+        "id_categoria",
+        "descricao",
+        "valor_unit"
+      ],
+      "contagem": 200,
+      "ordenado_por": [
+        "id"
+      ],
+      "sha256": "13c20965380ddc8100b2b772ca0668c79c4fb9119c3c92a673cdad8a90dddaef"
+    }
+  },
+  "data": "2026-09-01",
+  "gerador": {
+    "arquivo": "liga_sudoers_gen.py",
+    "md5": "c3dfeabc068088781c6dcab709f8831b"
+  },
+  "nome": "v1-padrao-2026-09",
+  "semente": 42,
+  "tamanhos": {
+    "pedidos": 5000,
+    "pessoas": 500,
+    "produtos": 200
+  },
+  "universo": "v1",
+  "versoes": {
+    "faker": "33.1.0",
+    "numpy": "2.1.3",
+    "python": "3.11.18"
+  }
+}

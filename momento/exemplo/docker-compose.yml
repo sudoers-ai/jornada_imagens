@@ -1,0 +1,37 @@
+# Modelo de uso do momento num curso. Cada curso copia estes arquivos.
+#
+#   liga-dados : imagem SO de dados; popula um volume nomeado e sai.
+#   db         : Postgres unico da familia; na 1a subida carrega o momento
+#                do volume (so leitura) e grava o nome em liga.momento.
+#
+# Restaurar o momento original: make restaurar-momento
+# Conferir que os numeros batem:  make conferir-momento
+
+services:
+  liga-dados:
+    image: ${LIGA_DADOS_IMG}
+    # popula o volume 'momento' com o conteudo da imagem e encerra.
+    command: ["true"]
+    volumes:
+      - momento:/momento
+
+  db:
+    image: ${DB_IMG}
+    depends_on:
+      liga-dados:
+        condition: service_completed_successfully
+    environment:
+      POSTGRES_USER: liga
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-liga}
+      POSTGRES_DB: liga
+      LIGA_MOMENTO: ${LIGA_MOMENTO}
+    volumes:
+      - momento:/momento:ro
+      - db_dados:/var/lib/postgresql/data
+      - ./init:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "${DB_PORT:-5432}:5432"
+
+volumes:
+  momento:
+  db_dados:
