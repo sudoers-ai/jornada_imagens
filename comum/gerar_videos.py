@@ -24,17 +24,19 @@ fluxo ([..], {..}), ancoras, multilinha nem tipos. Exemplo de videos.yml:
     canal: "@TalkSudoers"            # so referencia, nao e usado no link
     catalogo: ferramentas/familia/videos/canal_2026-12-18.tsv
     curso_readme: README.md
-    etapas_glob: trilha/*/README.md  # ordenado; a chave N e o N-esimo arquivo
+    etapas_glob: trilha/*/README.md  # ordenado por nome
     chamados_path: cenarios/{c}/chamado.md   # {c} = a chave do chamado
-    etapas:
-      5:
+    etapas:                          # chave: nome da pasta (recomendado) ou N
+      05_proveniencia:
         - kWVAAT_fgEs
     chamados:
       j1:
         - Hg0D4-jEIWA
+    apoio_intro: "Texto opcional da secao de apoio."   # sem o campo, generico
     apoio:
       Tema do dia a dia:
         - YoMq30qhiK8
+    aprofundar_intro: "Texto opcional de aprofundar."  # sem o campo, generico
     aprofundar:
       Tema para ir alem:
         - 3pznlvdPDis
@@ -157,6 +159,12 @@ def secao_chamado(ids, cat):
     return "## 🎬 Vídeos que ajudam neste chamado\n\n" + _corpo(ids, cat, True)
 
 
+# Introducoes genericas das secoes de video; o videos.yml pode trocar cada uma
+# pelos campos opcionais apoio_intro / aprofundar_intro.
+APOIO_INTRO_PADRAO = "Cortes rápidos que ajudam no dia a dia."
+APROFUNDAR_INTRO_PADRAO = "Aulas mais longas, para quem quer ir além da trilha."
+
+
 def _secao_temas(titulo, intro, temas, cat):
     partes = [titulo, "", intro]
     for tema, ids in temas.items():
@@ -164,17 +172,17 @@ def _secao_temas(titulo, intro, temas, cat):
     return "\n".join(partes)
 
 
-def secao_apoio(temas, cat):
+def secao_apoio(temas, cat, intro=None):
     return _secao_temas(
         "## 📚 Material de apoio",
-        "Cortes rápidos que ajudam no dia a dia da coleta.",
+        intro or APOIO_INTRO_PADRAO,
         temas, cat)
 
 
-def secao_aprofundar(temas, cat):
+def secao_aprofundar(temas, cat, intro=None):
     return _secao_temas(
         "## Para aprofundar",
-        "Aulas mais longas, para quem quer ir além da trilha.",
+        intro or APROFUNDAR_INTRO_PADRAO,
         temas, cat)
 
 
@@ -227,16 +235,24 @@ def processar(pasta, conferir):
     # 2) monta as edicoes: caminho -> [(rotulo, body)]
     edicoes = {}
     arquivos_etapa = sorted(glob.glob(os.path.join(pasta, dados.get("etapas_glob", "trilha/*/README.md"))))
+    # chave da etapa: o nome da pasta (ex.: 05_proveniencia, recomendado) ou,
+    # como antes, a posicao N do N-esimo README ordenado.
+    etapa_por_nome = {os.path.basename(os.path.dirname(a)): a for a in arquivos_etapa}
     for chave, ids in (dados.get("etapas") or {}).items():
-        try:
-            n = int(str(chave))
-        except ValueError:
-            print("  X etapa '%s' nao e um numero" % chave)
-            return 1
-        if not 1 <= n <= len(arquivos_etapa):
-            print("  X etapa %s nao existe (ha %d etapas)" % (chave, len(arquivos_etapa)))
-            return 1
-        edicoes.setdefault(arquivos_etapa[n - 1], []).append(("", secao_etapa(ids, cat)))
+        schave = str(chave)
+        if schave in etapa_por_nome:
+            alvo = etapa_por_nome[schave]
+        else:
+            try:
+                n = int(schave)
+            except ValueError:
+                print("  X etapa '%s' nao e um numero nem nome de pasta de etapa" % chave)
+                return 1
+            if not 1 <= n <= len(arquivos_etapa):
+                print("  X etapa %s nao existe (ha %d etapas)" % (chave, len(arquivos_etapa)))
+                return 1
+            alvo = arquivos_etapa[n - 1]
+        edicoes.setdefault(alvo, []).append(("", secao_etapa(ids, cat)))
 
     cham_path = dados.get("chamados_path", "cenarios/{c}/chamado.md")
     for chave, ids in (dados.get("chamados") or {}).items():
@@ -249,9 +265,11 @@ def processar(pasta, conferir):
 
     curso_readme = os.path.join(pasta, dados.get("curso_readme", "README.md"))
     if dados.get("apoio"):
-        edicoes.setdefault(curso_readme, []).append(("apoio", secao_apoio(dados["apoio"], cat)))
+        edicoes.setdefault(curso_readme, []).append(
+            ("apoio", secao_apoio(dados["apoio"], cat, dados.get("apoio_intro"))))
     if dados.get("aprofundar"):
-        edicoes.setdefault(curso_readme, []).append(("aprofundar", secao_aprofundar(dados["aprofundar"], cat)))
+        edicoes.setdefault(curso_readme, []).append(
+            ("aprofundar", secao_aprofundar(dados["aprofundar"], cat, dados.get("aprofundar_intro"))))
 
     # 3) aplica (ou confere)
     desatualizados = []

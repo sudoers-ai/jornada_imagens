@@ -75,17 +75,19 @@ em linhas que comecam por `#`. Nada de fluxo (`[..]`, `{..}`), ancoras nem tipos
 canal: "@TalkSudoers"            # so referencia (nao entra no link)
 catalogo: ferramentas/familia/videos/canal_2026-12-18.tsv  # o .tsv deste canal
 curso_readme: README.md
-etapas_glob: trilha/*/README.md  # ordenado; a chave N e o N-esimo arquivo
+etapas_glob: trilha/*/README.md  # ordenado por nome
 chamados_path: cenarios/{c}/chamado.md   # {c} = a chave do chamado
 etapas:                          # etapa sem video so nao aparece aqui
-  5:
+  05_proveniencia:               # chave: nome da pasta (recomendado) ou N
     - kWVAAT_fgEs
 chamados:
   j1:
     - Hg0D4-jEIWA
+apoio_intro: "Cortes rapidos do dia a dia da coleta."   # opcional; sem ele, generico
 apoio:                           # cortes (origem shorts) agrupados por tema
   O que faz um engenheiro de dados:
     - YoMq30qhiK8
+aprofundar_intro: "Aulas de ingestao na industria."     # opcional; sem ele, generico
 aprofundar:                      # aulas mais longas, por tema
   Ingestao na industria:
     - 3pznlvdPDis
@@ -94,6 +96,17 @@ aprofundar:                      # aulas mais longas, por tema
 As chaves `etapas_glob`, `chamados_path` e `curso_readme` deixam o mesmo gerador
 servir a cursos com estrutura diferente - basta apontar para onde ficam as etapas
 e os chamados daquele curso.
+
+A chave de cada etapa pode ser **o nome da pasta** (ex.: `05_proveniencia`) ou o
+numero `N` (o N-esimo README do `etapas_glob`, ordenado). Prefira o nome da pasta:
+assim, inserir uma etapa no meio da trilha nao faz os videos das etapas seguintes
+escorregarem. O numero continua funcionando para compatibilidade.
+
+As introducoes das secoes do README do curso sao genericas por padrao - apoio:
+"Cortes rápidos que ajudam no dia a dia." e aprofundar: "Aulas mais longas, para
+quem quer ir além da trilha." Os campos opcionais `apoio_intro` e `aprofundar_intro`
+no `videos.yml` trocam cada texto (ex.: um curso de coleta pode usar "Cortes
+rápidos que ajudam no dia a dia da coleta.").
 
 ### O catalogo
 

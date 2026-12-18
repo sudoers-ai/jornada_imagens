@@ -126,6 +126,33 @@ class TestGera(Base):
         # e idempotente mesmo apos criar
         self.assertEqual(gv.processar(self.pasta, conferir=True), 0)
 
+    def test_apoio_intro_generica_sem_coleta(self):
+        # sem apoio_intro no videos.yml, o texto e generico (nao fala de coleta)
+        gv.processar(self.pasta, conferir=False)
+        readme = self._ler("README.md")
+        self.assertIn("Cortes rápidos que ajudam no dia a dia.", readme)
+        self.assertNotIn("da coleta", readme)
+
+    def test_apoio_intro_do_yml(self):
+        self._escrever("videos.yml", VIDEOS_YML.replace(
+            "apoio:\n", 'apoio_intro: "Cortes para a ingestao."\napoio:\n'))
+        gv.processar(self.pasta, conferir=False)
+        self.assertIn("Cortes para a ingestao.", self._ler("README.md"))
+
+    def test_aprofundar_intro_do_yml(self):
+        self._escrever("videos.yml", VIDEOS_YML.replace(
+            "aprofundar:\n", 'aprofundar_intro: "Aulas de ingestao."\naprofundar:\n'))
+        gv.processar(self.pasta, conferir=False)
+        self.assertIn("Aulas de ingestao.", self._ler("README.md"))
+
+    def test_etapa_por_nome_da_pasta(self):
+        # a chave da etapa pode ser o nome da pasta (robustez a insercao no meio)
+        self._escrever("videos.yml", VIDEOS_YML.replace("  1:\n", "  01_a:\n"))
+        self.assertEqual(gv.processar(self.pasta, conferir=False), 0)
+        e1 = self._ler("trilha/01_a/README.md")
+        self.assertIn("[Aula Um](https://www.youtube.com/watch?v=aaa)", e1)
+        self.assertEqual(gv.processar(self.pasta, conferir=True), 0)
+
     def test_sem_videos_yml_nao_faz_nada(self):
         os.remove(os.path.join(self.pasta, "videos.yml"))
         self.assertEqual(gv.processar(self.pasta, conferir=True), 0)
