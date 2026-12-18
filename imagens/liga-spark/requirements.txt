@@ -1,0 +1,7 @@
+# O PySpark NAO esta travado aqui: a versao e decisao do dono (ainda aberta) e
+# entra no build pelo arg SPARK_VERSION (ver Dockerfile e familia.env). O JRE
+# vem do sistema (default-jre-headless, Java 17). Os cursos de hoje usam:
+#   - jornada_dados_spark (cluster): Spark 4.2.1 (imagem oficial spark), Java 17
+#   - ds_escala (local[*]):          pyspark 3.5.3, Java 17
+#   - ds_plataformas (local):        pyspark 3.5.3, Java 17
+# Nenhum deles usa Delta nem modo ANSI; so o PySpark base. Mantido por contrato.
