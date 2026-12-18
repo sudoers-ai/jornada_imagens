@@ -52,6 +52,28 @@ printf 'FROM python:3.12\n' > "$tmp/curso/ferramentas/familia/liga-exemplo/Docke
 if (cd "$tmp/curso" && python3 checar_familia.py >/dev/null 2>&1); then nao "checar deveria reprovar copia adulterada"; else ok "checar reprova copia fiel adulterada"; fi
 bash "$tmp/repo/comum/copiar_familia.sh" "$tmp/curso" >/dev/null  # restaura
 
+# --- catalogo do Medium: copia fiel + checksum; entradas proprias de terceiros ---
+mkdir -p "$tmp/repo/comum/videos"
+printf 'data\ttitulo\turl\n14 Dec 2026\tArtigo\thttps://medium.com/@a/artigo-7c64a1560619\n\n' > "$tmp/repo/comum/videos/medium_teste.tsv"
+bash "$tmp/repo/comum/copiar_familia.sh" "$tmp/curso" >/dev/null
+cmp -s "$tmp/repo/comum/videos/medium_teste.tsv" "$tmp/curso/ferramentas/familia/videos/medium_teste.tsv" \
+  && ok "copiar leva o catalogo do Medium, fiel" || nao "catalogo do Medium nao copiado fiel"
+grep -q 'ferramentas/familia/videos/medium_teste.tsv' "$tmp/curso/ferramentas/familia/CHECKSUMS.txt" \
+  && ok "catalogo do Medium entra no CHECKSUMS" || nao "catalogo do Medium fora do CHECKSUMS"
+printf 'x\n' >> "$tmp/curso/ferramentas/familia/videos/medium_teste.tsv"
+if (cd "$tmp/curso" && python3 checar_familia.py >/dev/null 2>&1); then nao "checar deveria reprovar catalogo do Medium adulterado"; else ok "checar reprova catalogo do Medium adulterado"; fi
+bash "$tmp/repo/comum/copiar_familia.sh" "$tmp/curso" >/dev/null
+[ ! -e "$tmp/curso/terceiros.local.txt" ] && ok "curso sem terceiros proprios: nao cria terceiros.local.txt" || nao "criou terceiros.local.txt sem necessidade"
+cmp -s "$tmp/curso/terceiros.txt" "$COMUM/terceiros.txt" && ok "terceiros.txt do curso igual ao comum" || nao "terceiros.txt divergiu do comum"
+printf 'meu/proprio\n' >> "$tmp/curso/terceiros.txt"
+bash "$tmp/repo/comum/copiar_familia.sh" "$tmp/curso" >/dev/null
+grep -qx 'meu/proprio' "$tmp/curso/terceiros.local.txt" && ok "copiar preserva terceiro proprio em terceiros.local.txt" || nao "terceiro proprio perdido"
+cmp -s "$tmp/curso/terceiros.txt" "$COMUM/terceiros.txt" && ok "terceiros.txt volta a ser o comum" || nao "terceiros.txt nao e o comum"
+bash "$tmp/repo/comum/copiar_familia.sh" "$tmp/curso" >/dev/null
+[ "$(grep -c '^meu/proprio$' "$tmp/curso/terceiros.local.txt")" -eq 1 ] && ok "copiar de novo nao duplica o terceiro proprio" || nao "terceiro proprio duplicou"
+rm -f "$tmp/curso/terceiros.local.txt" "$tmp/repo/comum/videos/medium_teste.tsv"
+bash "$tmp/repo/comum/copiar_familia.sh" "$tmp/curso" >/dev/null  # volta ao estado do curso bom
+
 echo "== 3. logica do liga.mk (sem Docker) =="
 cd "$tmp/curso"
 rm -f .liga.lock .cenarios.json

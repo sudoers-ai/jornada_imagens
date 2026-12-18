@@ -32,6 +32,26 @@ mkdir -p "$destino_familia"
 cp "$COMUM/liga.mk"           "$curso/liga.mk"
 cp "$COMUM/checar_familia.py" "$curso/checar_familia.py"
 cp "$COMUM/gerar_videos.py"   "$curso/gerar_videos.py"
+
+# 1b) terceiros.txt: o comum sobrescreve o do curso. As entradas PROPRIAS do curso
+#     (linhas do terceiros.txt dele que nao estao no comum) vao antes para o
+#     terceiros.local.txt, que este script nunca sobrescreve e que o
+#     checar_familia.py tambem le. Curso sem entradas proprias: nada muda.
+if [ -f "$curso/terceiros.txt" ]; then
+  proprias="$(grep -vxFf "$COMUM/terceiros.txt" "$curso/terceiros.txt" \
+    | grep -v '^[[:space:]]*#' | grep -v '^[[:space:]]*$' || true)"
+  if [ -n "$proprias" ]; then
+    local_txt="$curso/terceiros.local.txt"
+    if [ ! -f "$local_txt" ]; then
+      printf '%s\n' "# Imagens de terceiros proprias deste curso (alem do terceiros.txt comum)." \
+        "# O copiar_familia.sh nao mexe neste arquivo; o checar_familia.py le os dois." > "$local_txt"
+    fi
+    while IFS= read -r linha; do
+      grep -qxF -- "$linha" "$local_txt" || printf '%s\n' "$linha" >> "$local_txt"
+    done <<< "$proprias"
+    echo "   terceiros proprios do curso preservados em terceiros.local.txt"
+  fi
+fi
 cp "$COMUM/terceiros.txt"     "$curso/terceiros.txt"
 
 # 2) a copia fiel dos Dockerfiles da familia
@@ -52,7 +72,7 @@ else
   done
 fi
 
-# 2b) os catalogos de video do canal (copia fiel para a prova nao depender
+# 2b) os catalogos de video do canal e dos artigos do Medium (copia fiel para a prova nao depender
 #      desta maquina); o videos.yml do curso aponta para ca
 if [ -d "$COMUM/videos" ]; then
   mkdir -p "$destino_familia/videos"

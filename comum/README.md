@@ -6,10 +6,12 @@ o checksum). Nao edite as copias dentro do curso: mude aqui e copie de novo.
 - `liga.mk` - alvos de familia e momento para o Makefile do curso
 - `checar_familia.py` - sentinela que o `testar-docs` do curso chama
 - `gerar_videos.py` - monta as secoes de video do curso a partir do `videos.yml`
-- `videos/` - copia fiel dos catalogos de video do canal (um `.tsv` por canal)
+- `videos/` - copia fiel dos catalogos: video do canal (um `.tsv` por canal) e artigos do Medium
+  (`medium_<data>.tsv`)
 - `copiar_familia.sh` - leva as pecas e os Dockerfiles para um curso
 - `provas-publico.yml` - modelo do `.github/workflows/provas.yml`
-- `terceiros.txt` - imagens de terceiros aceitas (ate existir o lock)
+- `terceiros.txt` - imagens de terceiros aceitas (ate existir o lock). Entradas proprias de
+  um curso ficam no `terceiros.local.txt` dele (veja abaixo)
 - `teste/` - prova tudo com um curso de mentira (busybox): `bash teste/rodar.sh`
 
 ## Como um curso adota (passo a passo)
@@ -148,6 +150,43 @@ quem quer ir além da trilha." Os campos opcionais `apoio_intro` e `aprofundar_i
 no `videos.yml` trocam cada texto (ex.: um curso de coleta pode usar "Cortes
 rápidos que ajudam no dia a dia da coleta.").
 
+### Dica de apoio (gratis) em cada chamado
+
+A secao gerada em cada chamado e `## 💡 Dica de apoio (grátis)`: traz o corte do
+chamado e, quando houver, um artigo do Medium. Ela explica o conceito, nunca a
+resposta, e e separada das tres dicas de codigo do chamado (no app a 2a e a 3a
+custam tokens; a de apoio nunca custa). O gerador nao mexe nas dicas de codigo.
+Um chamado que so tem artigo tambem recebe a dica de apoio.
+
+### Artigos do Medium
+
+O catalogo do Medium e um `.tsv` com cabecalho `data`, `titulo`, `url` (linhas
+vazias e sem data sao aceitas). O **id** de um artigo e o codigo hexadecimal no fim
+da URL (ex.: `7c64a1560619`); titulo e URL saem sempre verbatim do catalogo. No
+`videos.yml`, aponte o catalogo e ponha os ids em chaves proprias (mesma forma das
+chaves de video, so ids):
+
+```yaml
+catalogo_medium: ferramentas/familia/videos/medium_2026-12-18.tsv
+artigos_etapas:        # chave: nome da pasta da etapa (ou N), como em etapas
+  05_proveniencia:
+    - 7c64a1560619
+artigos_chamados:      # chave: a do chamado, como em chamados
+  j1:
+    - 7c64a1560619
+artigos_aprofundar:    # tema de aprofundar (junta ao tema que ja existe, ou cria um)
+  Ingestão na indústria:
+    - 7c64a1560619
+```
+
+O link do artigo e a URL do catalogo, marcada "— artigo". O artigo vem depois dos
+videos da mesma secao. Uma etapa com artigo passa a se chamar "Vídeos e artigos
+desta etapa" (so artigo: "Artigos desta etapa"); a introducao de aprofundar com
+artigo passa a "Aulas e artigos mais longos, ...". Um id de artigo fora do
+catalogo do Medium (ou um id de video posto como artigo) reprova na conferencia, e
+artigos sem `catalogo_medium` tambem. Nao ha teste de link para o Medium (ele
+devolve 403 a clientes automaticos); a prova e o id estar no catalogo.
+
 ### O catalogo
 
 A fonte dos titulos e das origens e um `.tsv` de tres colunas (id, titulo,
@@ -155,6 +194,16 @@ origem: `videos`, `shorts` ou `playlist:<nome>`). A familia guarda uma copia
 fiel em `comum/videos/`; o `copiar_familia.sh` a leva para
 `ferramentas/familia/videos/` no curso (com checksum), para a prova do GitHub
 nao depender de nenhuma maquina. Outro canal = outro `.tsv` + outro `videos.yml`.
+
+### terceiros.txt e as entradas proprias do curso
+
+O `copiar_familia.sh` sobrescreve o `terceiros.txt` do curso com o comum. As
+imagens de terceiros que so aquele curso usa vao em `terceiros.local.txt` (na raiz
+do curso, mesmo formato: um repo por linha, sem tag). O `checar_familia.py` le os
+dois e o `copiar_familia.sh` nunca sobrescreve o `.local`. Se o `terceiros.txt` do
+curso ainda tinha uma entrada propria (linha que nao esta no comum), a copia a leva
+para o `terceiros.local.txt` antes de sobrescrever (sem duplicar). Curso sem
+entradas proprias: nada muda e o `.local` nao e criado.
 
 ### Como usar
 

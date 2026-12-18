@@ -41,12 +41,23 @@ VIDEOS_YML = (
     "    - pl1\n"
 )
 
+# Catalogo do Medium: cabecalho data/titulo/url; ha linha vazia e linha sem data.
+MEDIUM = (
+    "data\ttitulo\turl\n"
+    "14 Dec 2026\tArtigo Um: O Conceito\thttps://medium.com/@autor/artigo-um-o-conceito-7c64a1560619\n"
+    "\n"
+    "\tArtigo Dois sem data\thttps://medium.com/@autor/artigo-dois-%C3%A7-172bf7d74f24\n"
+)
+ART1 = "7c64a1560619"
+ART2 = "172bf7d74f24"
+
 
 class Base(unittest.TestCase):
     def setUp(self):
         self.pasta = tempfile.mkdtemp(prefix="unif-videos-teste-")
         self.addCleanup(shutil.rmtree, self.pasta, ignore_errors=True)
         self._escrever("videos/cat.tsv", CATALOGO)
+        self._escrever("videos/medium.tsv", MEDIUM)
         self._escrever("videos.yml", VIDEOS_YML)
         self._escrever("trilha/01_a/README.md",
                        "# Etapa 1\n\ntexto\n\n<!-- videos:inicio -->\n<!-- videos:fim -->\n")
@@ -92,6 +103,8 @@ class TestGera(Base):
         self.assertIn("[Corte Um](https://www.youtube.com/shorts/sho1) — corte rápido", e1)
         cham = self._ler("cenarios/j1/chamado.md")
         self.assertIn("[Corte Dois](https://www.youtube.com/shorts/sho2) — corte rápido", cham)
+        self.assertIn("## 💡 Dica de apoio (grátis)", cham)
+        self.assertNotIn("Vídeos que ajudam neste chamado", cham)
         readme = self._ler("README.md")
         self.assertIn("## 📚 Material de apoio", readme)
         self.assertIn("**Tema A**", readme)
@@ -229,6 +242,90 @@ class TestGera(Base):
     def test_sem_videos_yml_nao_faz_nada(self):
         os.remove(os.path.join(self.pasta, "videos.yml"))
         self.assertEqual(gv.processar(self.pasta, conferir=True), 0)
+
+
+class TestArtigos(Base):
+    YML_ART = (
+        VIDEOS_YML.replace("catalogo: videos/cat.tsv\n",
+                           "catalogo: videos/cat.tsv\ncatalogo_medium: videos/medium.tsv\n")
+        + "artigos_etapas:\n  01_a:\n    - %s\n" % ART1
+        + "artigos_chamados:\n  j1:\n    - %s\n" % ART2
+        + "artigos_aprofundar:\n  Tema B:\n    - %s\n  Tema Novo:\n    - %s\n" % (ART1, ART2)
+    )
+
+    def test_id_do_artigo_e_o_hex_do_fim_da_url(self):
+        self.assertEqual(gv.id_do_artigo("https://medium.com/@a/x-y-7c64a1560619"), "7c64a1560619")
+        self.assertEqual(gv.id_do_artigo("https://medium.com/@a/x-y-7c64a1560619?source=rss"), "7c64a1560619")
+        self.assertIsNone(gv.id_do_artigo("https://medium.com/@a/sem-id"))
+
+    def test_catalogo_medium_ignora_cabecalho_e_vazias(self):
+        self._escrever("videos.yml", self.YML_ART)
+        cm = gv.ler_catalogo_medium(os.path.join(self.pasta, "videos/medium.tsv"))
+        self.assertEqual(sorted(cm), sorted([ART1, ART2]))
+        self.assertEqual(cm[ART1][0], "Artigo Um: O Conceito")
+
+    def test_chamado_traz_dica_de_apoio_com_corte_e_artigo(self):
+        self._escrever("videos.yml", self.YML_ART)
+        self.assertEqual(gv.processar(self.pasta, conferir=False), 0)
+        cham = self._ler("cenarios/j1/chamado.md")
+        self.assertIn("## 💡 Dica de apoio (grátis)", cham)
+        self.assertIn("não a resposta", cham)
+        self.assertIn("[Corte Dois](https://www.youtube.com/shorts/sho2) — corte rápido", cham)
+        self.assertIn("- [Artigo Dois sem data](https://medium.com/@autor/artigo-dois-%C3%A7-172bf7d74f24) — artigo", cham)
+        # o corte vem antes do artigo
+        self.assertLess(cham.index("Corte Dois"), cham.index("Artigo Dois"))
+
+    def test_etapa_e_aprofundar_com_artigo(self):
+        self._escrever("videos.yml", self.YML_ART)
+        gv.processar(self.pasta, conferir=False)
+        e1 = self._ler("trilha/01_a/README.md")
+        self.assertIn("## 🎬 Vídeos e artigos desta etapa", e1)
+        self.assertIn("[Artigo Um: O Conceito](https://medium.com/@autor/artigo-um-o-conceito-7c64a1560619) — artigo", e1)
+        readme = self._ler("README.md")
+        self.assertIn("Aulas e artigos mais longos", readme)
+        # artigo no tema que ja existe: depois da aula; tema novo so de artigo
+        self.assertLess(readme.index("Aula de Playlist"), readme.index("Artigo Um"))
+        self.assertIn("**Tema Novo**", readme)
+        self.assertEqual(gv.processar(self.pasta, conferir=True), 0)
+
+    def test_chamado_so_com_artigo_tambem_gera_dica(self):
+        self._escrever("cenarios/j2/chamado.md", "# Chamado j2\n")
+        self._escrever("videos.yml", VIDEOS_YML.replace(
+            "catalogo: videos/cat.tsv\n", "catalogo: videos/cat.tsv\ncatalogo_medium: videos/medium.tsv\n")
+            + "artigos_chamados:\n  j2:\n    - %s\n" % ART1)
+        gv.processar(self.pasta, conferir=False)
+        self.assertIn("## 💡 Dica de apoio (grátis)", self._ler("cenarios/j2/chamado.md"))
+
+    def test_artigo_fora_do_catalogo_reprova(self):
+        self._escrever("videos.yml", self.YML_ART + "")
+        self._escrever("videos.yml", self.YML_ART.replace(
+            "artigos_chamados:\n  j1:\n    - %s" % ART2, "artigos_chamados:\n  j1:\n    - 000000000000"))
+        self.assertEqual(gv.processar(self.pasta, conferir=False), 1)
+        self.assertEqual(gv.processar(self.pasta, conferir=True), 1)
+
+    def test_artigo_com_id_de_video_reprova(self):
+        # um id do canal nao vale como artigo (e vice-versa)
+        self._escrever("videos.yml", self.YML_ART.replace(
+            "artigos_etapas:\n  01_a:\n    - %s" % ART1, "artigos_etapas:\n  01_a:\n    - sho1"))
+        self.assertEqual(gv.processar(self.pasta, conferir=True), 1)
+
+    def test_artigos_sem_catalogo_medium_reprova(self):
+        self._escrever("videos.yml", VIDEOS_YML + "artigos_etapas:\n  01_a:\n    - %s\n" % ART1)
+        self.assertEqual(gv.processar(self.pasta, conferir=True), 1)
+
+    def test_sem_artigos_o_catalogo_medium_nao_e_exigido(self):
+        # curso que nao usa artigos continua igual (e sem o tsv do Medium)
+        os.remove(os.path.join(self.pasta, "videos/medium.tsv"))
+        self.assertEqual(gv.processar(self.pasta, conferir=False), 0)
+        self.assertIn("Aulas mais longas, para quem quer", self._ler("README.md"))
+        self.assertEqual(gv.processar(self.pasta, conferir=True), 0)
+
+    def test_edicao_a_mao_do_artigo_reprova(self):
+        self._escrever("videos.yml", self.YML_ART)
+        gv.processar(self.pasta, conferir=False)
+        txt = self._ler("cenarios/j1/chamado.md").replace("Artigo Dois sem data", "Outro titulo")
+        self._escrever("cenarios/j1/chamado.md", txt)
+        self.assertEqual(gv.processar(self.pasta, conferir=True), 1)
 
 
 if __name__ == "__main__":

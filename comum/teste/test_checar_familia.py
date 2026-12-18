@@ -107,6 +107,19 @@ class TestReprova(Base):
                        "services:\n  cache:\n    image: redis\n")
         self.assertTrue(any("sem tag" in p for p in self.checar()))
 
+    def test_terceiro_proprio_do_curso_em_local_passa(self):
+        self._escrever("docker-compose.yml",
+                       "services:\n  antifraude:\n    image: jornada_dados_mlops/antifraude:1.0\n")
+        self.assertTrue(any("fora da familia" in p for p in self.checar()))
+        self._escrever("terceiros.local.txt", "# proprios\njornada_dados_mlops/antifraude\n")
+        self.assertEqual(self.checar(), [])
+
+    def test_local_nao_afrouxa_o_resto(self):
+        self._escrever("terceiros.local.txt", "jornada_dados_mlops/antifraude\n")
+        self._escrever("docker-compose.yml",
+                       "services:\n  a:\n    image: jornada_dados_mlops/antifraude\n")
+        self.assertTrue(any("sem tag" in p for p in self.checar()))
+
     def test_checksum_alterado_reprova(self):
         self._escrever("docker-compose.yml", COMPOSE_OK)
         self._escrever("ferramentas/familia/liga-base/Dockerfile", "FROM python:3.12\n")
