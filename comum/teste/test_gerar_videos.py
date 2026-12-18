@@ -153,6 +153,79 @@ class TestGera(Base):
         self.assertIn("[Aula Um](https://www.youtube.com/watch?v=aaa)", e1)
         self.assertEqual(gv.processar(self.pasta, conferir=True), 0)
 
+    def test_etapas_glob_lista_de_padroes(self):
+        # etapas em pastas diferentes: etapas_glob vira lista; chave por nome da pasta
+        self._escrever("outra/README.md", "# Outra etapa\n\ntexto\n")
+        self._escrever("videos.yml", VIDEOS_YML.replace(
+            "etapas_glob: trilha/*/README.md\n",
+            "etapas_glob:\n  - trilha/*/README.md\n  - outra/README.md\n"
+        ).replace("  1:\n    - aaa\n    - sho1\n",
+                  "  01_a:\n    - aaa\n  outra:\n    - sho1\n"))
+        self.assertEqual(gv.processar(self.pasta, conferir=False), 0)
+        self.assertIn("[Aula Um](https://www.youtube.com/watch?v=aaa)",
+                      self._ler("trilha/01_a/README.md"))
+        outra = self._ler("outra/README.md")
+        self.assertIn("## 🎬 Vídeos desta etapa", outra)
+        self.assertIn("[Corte Um](https://www.youtube.com/shorts/sho1)", outra)
+        self.assertNotIn("Aula Um", outra)
+        self.assertEqual(gv.processar(self.pasta, conferir=True), 0)
+
+    def test_etapas_glob_lista_com_um_padrao_aceita_numero(self):
+        self._escrever("videos.yml", VIDEOS_YML.replace(
+            "etapas_glob: trilha/*/README.md\n",
+            "etapas_glob:\n  - trilha/*/README.md\n"))
+        self.assertEqual(gv.processar(self.pasta, conferir=False), 0)
+        self.assertIn("Aula Um", self._ler("trilha/01_a/README.md"))
+
+    def test_etapas_glob_lista_recusa_numero(self):
+        # com mais de um padrao a posicao seria ambigua: so o nome da pasta vale
+        self._escrever("outra/README.md", "# Outra\n")
+        self._escrever("videos.yml", VIDEOS_YML.replace(
+            "etapas_glob: trilha/*/README.md\n",
+            "etapas_glob:\n  - trilha/*/README.md\n  - outra/README.md\n"))
+        self.assertEqual(gv.processar(self.pasta, conferir=False), 1)
+
+    def test_etapas_glob_lista_nome_repetido_reprova(self):
+        self._escrever("x/01_a/README.md", "# Repetida\n")
+        self._escrever("videos.yml", VIDEOS_YML.replace(
+            "etapas_glob: trilha/*/README.md\n",
+            "etapas_glob:\n  - trilha/*/README.md\n  - x/*/README.md\n"
+        ).replace("  1:\n", "  01_a:\n"))
+        self.assertEqual(gv.processar(self.pasta, conferir=False), 1)
+
+    def test_etapas_glob_lista_ordem_dos_padroes(self):
+        # a posicao so vale com um glob, mas a ordem dos padroes vale para o
+        # restante: o mesmo arquivo em dois padroes nao recebe a secao duas vezes
+        self._escrever("videos.yml", VIDEOS_YML.replace(
+            "etapas_glob: trilha/*/README.md\n",
+            "etapas_glob:\n  - trilha/*/README.md\n  - trilha/01_a/README.md\n"
+        ).replace("  1:\n", "  01_a:\n"))
+        self.assertEqual(gv.processar(self.pasta, conferir=False), 0)
+        self.assertEqual(self._ler("trilha/01_a/README.md").count("videos:inicio"), 1)
+
+    def test_titulos_padrao_de_apoio_e_aprofundar(self):
+        gv.processar(self.pasta, conferir=False)
+        readme = self._ler("README.md")
+        self.assertIn("## 📚 Material de apoio\n", readme)
+        self.assertIn("## Para aprofundar\n", readme)
+
+    def test_apoio_titulo_do_yml(self):
+        self._escrever("videos.yml", VIDEOS_YML.replace(
+            "apoio:\n", 'apoio_titulo: "## 🎬 Cortes de apoio"\napoio:\n'))
+        gv.processar(self.pasta, conferir=False)
+        readme = self._ler("README.md")
+        self.assertIn("## 🎬 Cortes de apoio\n", readme)
+        self.assertNotIn("Material de apoio", readme)
+        self.assertEqual(gv.processar(self.pasta, conferir=True), 0)
+
+    def test_aprofundar_titulo_do_yml(self):
+        self._escrever("videos.yml", VIDEOS_YML.replace(
+            "aprofundar:\n", 'aprofundar_titulo: "## Aulas para ir além"\naprofundar:\n'))
+        gv.processar(self.pasta, conferir=False)
+        readme = self._ler("README.md")
+        self.assertIn("## Aulas para ir além\n", readme)
+        self.assertNotIn("## Para aprofundar", readme)
+
     def test_sem_videos_yml_nao_faz_nada(self):
         os.remove(os.path.join(self.pasta, "videos.yml"))
         self.assertEqual(gv.processar(self.pasta, conferir=True), 0)

@@ -75,7 +75,7 @@ em linhas que comecam por `#`. Nada de fluxo (`[..]`, `{..}`), ancoras nem tipos
 canal: "@TalkSudoers"            # so referencia (nao entra no link)
 catalogo: ferramentas/familia/videos/canal_2026-12-18.tsv  # o .tsv deste canal
 curso_readme: README.md
-etapas_glob: trilha/*/README.md  # ordenado por nome
+etapas_glob: trilha/*/README.md  # ordenado por nome (ou uma lista, veja abaixo)
 chamados_path: cenarios/{c}/chamado.md   # {c} = a chave do chamado
 etapas:                          # etapa sem video so nao aparece aqui
   05_proveniencia:               # chave: nome da pasta (recomendado) ou N
@@ -83,10 +83,12 @@ etapas:                          # etapa sem video so nao aparece aqui
 chamados:
   j1:
     - Hg0D4-jEIWA
+apoio_titulo: "## 🎬 Cortes de apoio"                    # opcional; padrao "## 📚 Material de apoio"
 apoio_intro: "Cortes rapidos do dia a dia da coleta."   # opcional; sem ele, generico
 apoio:                           # cortes (origem shorts) agrupados por tema
   O que faz um engenheiro de dados:
     - YoMq30qhiK8
+aprofundar_titulo: "## Aulas para ir além"              # opcional; padrao "## Para aprofundar"
 aprofundar_intro: "Aulas de ingestao na industria."     # opcional; sem ele, generico
 aprofundar:                      # aulas mais longas, por tema
   Ingestao na industria:
@@ -101,6 +103,44 @@ A chave de cada etapa pode ser **o nome da pasta** (ex.: `05_proveniencia`) ou o
 numero `N` (o N-esimo README do `etapas_glob`, ordenado). Prefira o nome da pasta:
 assim, inserir uma etapa no meio da trilha nao faz os videos das etapas seguintes
 escorregarem. O numero continua funcionando para compatibilidade.
+
+### Etapas em pastas diferentes: `etapas_glob` como lista
+
+Quando as etapas de um curso nao ficam todas sob a mesma pasta, `etapas_glob`
+aceita uma lista de padroes (um por linha, com `- `, indentada sob a chave):
+
+```yaml
+etapas_glob:
+  - modelagem/*/README.md
+  - data_simulator/README.md
+  - etl/README.md
+etapas:
+  01_modelo_conceitual:
+    - kWVAAT_fgEs
+  etl:
+    - Hg0D4-jEIWA
+```
+
+Cada padrao e ordenado por nome e os padroes seguem a ordem da lista; um arquivo
+que casa com dois padroes conta uma vez. Com **mais de um padrao so vale o nome da
+pasta** (a posicao `N` seria ambigua e o gerador reprova); com um padrao so,
+lista ou texto, o numero continua valendo. Dois READMEs de etapa em pastas com o
+mesmo nome tambem reprovam (a chave ficaria ambigua). Os `videos.yml` que ja
+tinham um unico `etapas_glob` em texto continuam funcionando sem mudar nada.
+
+### Titulos das secoes do README do curso
+
+Os titulos padrao sao `## 📚 Material de apoio` e `## Para aprofundar`. Se o
+curso ja tem uma secao com o mesmo titulo (por exemplo, a lista de documentos
+chamada "Material de apoio"), troque o titulo gerado com os campos opcionais
+`apoio_titulo` e `aprofundar_titulo` (a linha inteira, com os `#`):
+
+```yaml
+apoio_titulo: "## 🎬 Cortes de apoio"
+aprofundar_titulo: "## Aulas para ir além"
+```
+
+Sem os campos, o texto gerado e o de sempre.
 
 As introducoes das secoes do README do curso sao genericas por padrao - apoio:
 "Cortes rápidos que ajudam no dia a dia." e aprofundar: "Aulas mais longas, para
