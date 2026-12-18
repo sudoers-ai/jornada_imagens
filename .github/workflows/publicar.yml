@@ -2,12 +2,28 @@ name: publicar
 
 # Publica a familia de imagens de um ciclo (ex. 2027.1, 2027.1.1).
 # Dispara ao empurrar uma tag de ciclo, ou a mao (workflow_dispatch).
+# A mao tambem serve para:
+#   - ENSAIO: campo "etiqueta" (ex. 2027.1-ensaio1) publica numa etiqueta de
+#     ensaio SEM gastar a tag de ciclo. A tag de ciclo (2027.1) sai uma vez so,
+#     nunca e reescrita, e so quando a familia inteira (base, momento, comum)
+#     estiver no main.
+#   - MEDIR o Spark: campo "spark_medir" constroi a liga-spark nas DUAS versoes
+#     (3.5.x e 4.x), com etiquetas de ensaio separadas, e mede tamanho e tempo
+#     de build de cada uma no resumo do job.
 on:
   push:
     tags:
       - "20[0-9][0-9].[0-9]*"
   workflow_dispatch:
     inputs:
+      etiqueta:
+        description: "Etiqueta de ENSAIO (ex. 2027.1-ensaio1). Vazio = publica a tag de ciclo (so com a familia inteira no main)."
+        type: string
+        default: ""
+      spark_medir:
+        description: "Medir a liga-spark nas duas versoes (3.5.x e 4.x): tamanho e tempo de build, em etiquetas de ensaio separadas"
+        type: boolean
+        default: false
       arm64:
         description: "Tambem construir para Mac (linux/arm64) - decisao do dono"
         type: boolean
@@ -17,6 +33,12 @@ permissions:
   contents: read
   packages: write
 
+# Versoes do Spark a medir (a escolha da familia ainda e decisao do dono): a que
+# ds_escala e ds_plataformas usam hoje (3.5.3) e a do curso spark (4.2.1).
+env:
+  SPARK_MEDIR_35: "3.5.3"
+  SPARK_MEDIR_4: "4.2.1"
+
 jobs:
   prep:
     runs-on: ubuntu-latest
@@ -25,6 +47,9 @@ jobs:
       plataformas: ${{ steps.calc.outputs.plataformas }}
       build_spark: ${{ steps.calc.outputs.build_spark }}
       spark_version: ${{ steps.calc.outputs.spark_version }}
+      spark_medir: ${{ steps.calc.outputs.spark_medir }}
+      ensaio: ${{ steps.calc.outputs.ensaio }}
+      tem_base: ${{ steps.calc.outputs.tem_base }}
     steps:
       - uses: actions/checkout@v4
       - id: calc
@@ -34,23 +59,77 @@ jobs:
           # le a familia.env
           # shellcheck disable=SC1091
           source familia.env
-          if [ "${{ github.event_name }}" = "push" ]; then
-            tag="${{ github.ref_name }}"
-          else
-            tag="$FAMILIA"
+
+          etiqueta=""
+          spark_medir="false"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            etiqueta="${{ inputs.etiqueta }}"
+            spark_medir="${{ inputs.spark_medir }}"
           fi
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "spark_version=${SPARK_VERSION:-}" >> "$GITHUB_OUTPUT"
+
+          # ENSAIO = disparo a mao com etiqueta preenchida; nao gasta a tag de ciclo.
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "$etiqueta" ]; then
+            ensaio="true"
+            tag="$etiqueta"
+          else
+            ensaio="false"
+            if [ "${{ github.event_name }}" = "push" ]; then
+              tag="${{ github.ref_name }}"
+            else
+              tag="$FAMILIA"
+            fi
+          fi
+
+          # Presenca das pastas: a familia e montada aos poucos (ramos irmaos).
+          # Sem a pasta da base no ramo, as imagens que dependem dela (jupyter,
+          # ia, spark) nao tem como ser construidas; o ensaio as pula.
+          tem_base="false"
+          if [ -f imagens/liga-base/Dockerfile ]; then tem_base="true"; fi
+          tem_momento="false"
+          for df in momento/*/Dockerfile; do
+            if [ -e "$df" ]; then tem_momento="true"; fi
+          done
+
+          # Spark no fluxo normal (tag de ciclo): so com SPARK_VERSION em familia.env.
           if [ -n "${SPARK_VERSION:-}" ]; then
-            echo "build_spark=true" >> "$GITHUB_OUTPUT"
+            build_spark="true"
           else
-            echo "build_spark=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::SPARK_VERSION vazio em familia.env: a liga-spark sera pulada"
+            build_spark="false"
+            echo "::notice::SPARK_VERSION vazio em familia.env: a liga-spark sera pulada no fluxo normal"
           fi
+
+          # Plataformas (arm64 so quando ligado a mao).
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.arm64 }}" = "true" ]; then
-            echo "plataformas=linux/amd64,linux/arm64" >> "$GITHUB_OUTPUT"
+            plataformas="linux/amd64,linux/arm64"
           else
-            echo "plataformas=linux/amd64" >> "$GITHUB_OUTPUT"
+            plataformas="linux/amd64"
+          fi
+
+          # Saidas da prep, num bloco so.
+          {
+            echo "ensaio=$ensaio"
+            echo "tag=$tag"
+            echo "spark_medir=$spark_medir"
+            echo "tem_base=$tem_base"
+            echo "spark_version=${SPARK_VERSION:-}"
+            echo "build_spark=$build_spark"
+            echo "plataformas=$plataformas"
+          } >> "$GITHUB_OUTPUT"
+
+          if [ "$ensaio" = "true" ]; then
+            echo "::notice::ENSAIO '$tag' (nao gasta a tag de ciclo $FAMILIA)"
+            if [ "$tem_base" != "true" ]; then
+              echo "::warning::imagens/liga-base ainda nao esta no ramo: liga-base, liga-jupyter, liga-ia e liga-spark (inclusive a medicao do Spark) serao PULADAS neste ensaio"
+            fi
+          else
+            # Tag de ciclo: exige a familia inteira no main; nunca e reescrita.
+            faltam=""
+            if [ "$tem_base" != "true" ]; then faltam="$faltam liga-base"; fi
+            if [ "$tem_momento" != "true" ]; then faltam="$faltam momento/"; fi
+            if [ -n "$faltam" ]; then
+              echo "::error::tag de ciclo '$tag' exige a familia inteira (base, momento, comum) no main; faltam:$faltam. Use um ensaio (campo etiqueta) ate a familia estar completa."
+              exit 1
+            fi
           fi
 
   # ---- camada por camada: python -> base -> jupyter -> {spark, ia} ----
@@ -71,6 +150,10 @@ jobs:
 
   base:
     needs: [prep, python]
+    # Sem a pasta da base no ramo, nada a construir: pula (e com ela pulam
+    # jupyter, ia e spark, que dela dependem). No fluxo de ciclo a prep ja
+    # exige a base presente, entao aqui so pula em ensaio.
+    if: ${{ needs.prep.outputs.tem_base == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -115,6 +198,57 @@ jobs:
             FAMILIA=${{ needs.prep.outputs.tag }}
             SPARK_VERSION=${{ needs.prep.outputs.spark_version }}
           ghcr-token: ${{ secrets.GITHUB_TOKEN }}
+
+  # ---- MEDICAO do Spark (a mao): as duas versoes, so medir (nao e a familia) ----
+  spark_medir:
+    needs: [prep, jupyter]
+    if: ${{ needs.prep.outputs.spark_medir == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Entrar no ghcr
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Medir liga-spark 3.5.x e 4.x
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${{ needs.prep.outputs.tag }}"
+          {
+            echo "## Medicao da liga-spark ($tag)"
+            echo ""
+            echo "| versao | etiqueta | tamanho | tempo de build |"
+            echo "|---|---|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          medir() {
+            v="$1"; suf="$2"
+            ref="ghcr.io/sudoers-ai/liga-spark:${tag}-${suf}"
+            echo "== medindo $ref (pyspark $v) =="
+            ini=$(date +%s)
+            docker buildx build imagens/liga-spark \
+              --platform linux/amd64 \
+              --build-arg FAMILIA="$tag" \
+              --build-arg SPARK_VERSION="$v" \
+              --label org.opencontainers.image.source=https://github.com/sudoers-ai/jornada_imagens \
+              --cache-from "type=gha,scope=liga-spark-${suf}" \
+              --cache-to "type=gha,mode=max,scope=liga-spark-${suf}" \
+              --provenance=false \
+              --tag "$ref" \
+              --load
+            dur=$(( $(date +%s) - ini ))
+            bytes=$(docker image inspect -f '{{.Size}}' "$ref")
+            gib=$(awk "BEGIN{printf \"%.2f\", $bytes/1073741824}")
+            SPARK_VERSION="$v" make -C imagens/liga-spark testar TAG="${tag}-${suf}"
+            docker push "$ref"
+            printf '| %s | %s | %s GB | %ss |\n' "$v" "${tag}-${suf}" "$gib" "$dur" >> "$GITHUB_STEP_SUMMARY"
+          }
+          medir "${SPARK_MEDIR_35}" "spark3.5"
+          medir "${SPARK_MEDIR_4}" "spark4"
 
   ia:
     needs: [prep, jupyter]
@@ -176,8 +310,10 @@ jobs:
           ghcr-token: ${{ secrets.GITHUB_TOKEN }}
 
   # ---- os momentos (liga-dados): uma imagem por pasta momento/<nome>/ ----
+  # Um momento publicado e imutavel; nao se gasta num ensaio.
   momentos:
     needs: prep
+    if: ${{ needs.prep.outputs.ensaio != 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -223,9 +359,10 @@ jobs:
           [ "$achou" -eq 1 ] || echo "nenhum momento/<nome>/Dockerfile encontrado"
 
   # ---- grava os digests das nossas imagens no lock e comita ----
+  # So no fluxo de ciclo; um ensaio nunca toca o lock nem o main.
   lock:
     needs: [prep, python, base, jupyter, spark, ia, airflow, linux, ollama, momentos]
-    if: ${{ !cancelled() && !failure() }}
+    if: ${{ !cancelled() && !failure() && needs.prep.outputs.ensaio != 'true' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
