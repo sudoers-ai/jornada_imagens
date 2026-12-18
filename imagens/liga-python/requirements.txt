@@ -1,0 +1,4 @@
+# liga-python nao instala nenhuma biblioteca Python alem do que ja vem na
+# imagem oficial python:3.11.18-slim-bookworm. Por isso este arquivo esta
+# vazio de proposito: as bibliotecas da familia entram na liga-base, que
+# faz FROM desta imagem. Mantido para seguir o contrato de cada pasta.
