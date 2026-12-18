@@ -4,7 +4,10 @@ Cada curso da Jornada copia estas pecas como copia fiel (a sentinela confere
 o checksum). Nao edite as copias dentro do curso: mude aqui e copie de novo.
 
 - `liga.mk` - alvos de familia e momento para o Makefile do curso
-- `checar_familia.py` - sentinela que o `testar-docs` do curso chama
+- `checar_familia.py` - sentinela que o `testar-docs` do curso chama. Aceita a imagem com
+  `${FAMILIA}`/`${MOMENTO}` ou com padrao (`${FAMILIA:-<liga.versao>}`/`${MOMENTO:-<liga.versao>}`,
+  para o compose subir sem `.env`); o padrao tem de ser igual ao do `liga.versao`, em qualquer linha do compose.
+  Imagem de terceiro pode levar `${VAR:-padrao}` na tag (ex.: `${VERSAO:-v1}`)
 - `gerar_videos.py` - monta as secoes de video do curso a partir do `videos.yml`
 - `videos/` - copia fiel dos catalogos: video do canal (um `.tsv` por canal) e artigos do Medium
   (`medium_<data>.tsv`)

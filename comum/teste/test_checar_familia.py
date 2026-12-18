@@ -70,6 +70,82 @@ class TestAprova(Base):
         self.assertEqual(self.checar(), [])
 
 
+def _padrao(var, valor):
+    return chr(36) + "{" + var + ":-" + valor + "}"
+
+
+class TestPadraoDoCompose(Base):
+    """Imagem com padrao (compose que sobe sem .env)."""
+
+    def _compose(self, familia=FAMILIA, momento=MOMENTO, extra=""):
+        self._escrever("docker-compose.yml",
+                       "services:\n"
+                       "  db:\n    image: ghcr.io/sudoers-ai/liga-base:%s\n"
+                       "  dados:\n    image: ghcr.io/sudoers-ai/liga-dados:%s\n%s"
+                       % (_padrao("FAMILIA", familia), _padrao("MOMENTO", momento), extra))
+
+    def test_padrao_igual_ao_liga_versao_passa(self):
+        self._compose()
+        self.assertEqual(self.checar(), [])
+
+    def test_sem_padrao_continua_passando(self):
+        self._escrever("docker-compose.yml", COMPOSE_OK)
+        self.assertEqual(self.checar(), [])
+
+    def test_familia_com_padrao_errado_reprova(self):
+        self._compose(familia="2026.9")
+        self.assertTrue(any("tag fora da familia" in p for p in self.checar()))
+        self.assertTrue(any("padrao de FAMILIA" in p for p in self.checar()))
+
+    def test_momento_com_padrao_errado_reprova(self):
+        self._compose(momento="v9-outro")
+        self.assertTrue(any("tag fora da familia" in p for p in self.checar()))
+
+    def test_padrao_vazio_reprova(self):
+        self._compose(familia="")
+        self.assertTrue(self.checar())
+
+    def test_padrao_errado_fora_da_imagem_reprova(self):
+        self._compose(extra="    environment:\n      MOMENTO: %s\n" % _padrao("MOMENTO", "v9-outro"))
+        self.assertTrue(any("padrao de MOMENTO" in p for p in self.checar()))
+
+    def test_padrao_certo_fora_da_imagem_passa(self):
+        self._compose(extra="    environment:\n      MOMENTO: %s\n" % _padrao("MOMENTO", MOMENTO))
+        self.assertEqual(self.checar(), [])
+
+    def test_tag_solta_continua_reprovando(self):
+        self._escrever("docker-compose.yml",
+                       "services:\n  db:\n    image: ghcr.io/sudoers-ai/liga-base:%s\n"
+                       % _padrao("OUTRA", "2027.1"))
+        self.assertTrue(any("tag fora da familia" in p for p in self.checar()))
+
+    def test_latest_com_padrao_reprova(self):
+        self._escrever("docker-compose.yml",
+                       "services:\n  db:\n    image: ghcr.io/sudoers-ai/liga-base:%s\n"
+                       % _padrao("FAMILIA", "latest"))
+        self.assertTrue(self.checar())
+
+    def test_terceiro_proprio_com_padrao_passa(self):
+        self._escrever("terceiros.local.txt", "jornada_dados_mlops/antifraude\n")
+        self._escrever("docker-compose.yml",
+                       "services:\n  a:\n    image: jornada_dados_mlops/antifraude:%s\n"
+                       % _padrao("VERSAO", "v1"))
+        self.assertEqual(self.checar(), [])
+
+    def test_terceiro_com_padrao_nao_vira_repo_estranho(self):
+        # sem o terceiro na lista, a mensagem cita o repo sem a tag
+        self._escrever("docker-compose.yml",
+                       "services:\n  a:\n    image: jornada_dados_mlops/antifraude:%s\n"
+                       % _padrao("VERSAO", "v1"))
+        self.assertTrue(any("(jornada_dados_mlops/antifraude)" in p for p in self.checar()))
+
+    def test_partir_imagem_com_padrao(self):
+        self.assertEqual(cf.partir_imagem("ghcr.io/sudoers-ai/liga-base:" + _padrao("FAMILIA", "2027.1")),
+                         ("ghcr.io/sudoers-ai/liga-base", _padrao("FAMILIA", "2027.1"), None))
+        self.assertEqual(cf.partir_imagem("redis:7.4"), ("redis", "7.4", None))
+        self.assertEqual(cf.partir_imagem("localhost:5000/x"), ("localhost:5000/x", None, None))
+
+
 class TestReprova(Base):
     def test_sem_liga_versao(self):
         os.remove(os.path.join(self.pasta, "liga.versao"))
