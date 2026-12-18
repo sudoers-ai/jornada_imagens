@@ -57,6 +57,26 @@ cd "$tmp/curso"
 rm -f .liga.lock .cenarios.json
 make instalar DC=true >/dev/null
 grep -q '^FAMILIA=2027.1' .liga.lock && ok "instalar grava .liga.lock" || nao ".liga.lock nao gravado"
+# --- F1: .env recebe FAMILIA e MOMENTO para o docker compose cru funcionar ---
+grep -q '^FAMILIA=2027.1$' .env && ok "instalar grava FAMILIA no .env (compose cru)" || nao "instalar nao gravou FAMILIA no .env"
+grep -q '^MOMENTO=v1-padrao-2026-09$' .env && ok "instalar grava MOMENTO no .env (compose cru)" || nao "instalar nao gravou MOMENTO no .env"
+make instalar DC=true >/dev/null   # idempotente: rodar de novo nao duplica
+[ "$(grep -c '^FAMILIA=' .env)" -eq 1 ] && ok "instalar nao duplica FAMILIA no .env" || nao "FAMILIA duplicou no .env"
+# atualiza a linha existente e preserva as outras
+printf 'OUTRA=valor\nFAMILIA=velho\nMAIS=x\n' > .env
+make subir DC=true >/dev/null 2>&1
+grep -q '^OUTRA=valor$' .env && grep -q '^MAIS=x$' .env && ok "subir preserva as outras linhas do .env" || nao "subir mexeu nas outras linhas do .env"
+grep -q '^FAMILIA=2027.1$' .env && [ "$(grep -c '^FAMILIA=' .env)" -eq 1 ] && ok "subir atualiza a linha FAMILIA sem duplicar" || nao "subir nao atualizou FAMILIA direito"
+# .env.example traz a linha vazia -> liga-env preenche
+printf 'FAMILIA=\nMOMENTO=\nREDE=liga\n' > .env.example
+rm -f .env
+make subir DC=true >/dev/null 2>&1
+grep -q '^FAMILIA=2027.1$' .env && grep -q '^REDE=liga$' .env && ok "liga-env preenche a linha vazia vinda do .env.example" || nao ".env.example nao foi preenchido"
+# restaurar-momento tambem leva o .env junto
+rm -f .env .env.example
+make restaurar-momento DC=true SIM=1 >/dev/null 2>&1
+grep -q '^MOMENTO=v1-padrao-2026-09$' .env && ok "restaurar-momento leva o .env junto" || nao "restaurar-momento nao gravou o .env"
+rm -f .env
 printf 'FAMILIA=2027.2\nMOMENTO=v1-padrao-2026-09\n' > liga.versao
 saida="$(make subir DC=true 2>&1 || true)"; \
 if printf '%s' "$saida" | grep -q "versao nova"; then ok "avisa versao nova apos git pull"; else nao "deveria avisar versao nova"; fi

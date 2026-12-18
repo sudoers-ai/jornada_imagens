@@ -31,6 +31,15 @@ o checksum). Nao edite as copias dentro do curso: mude aqui e copie de novo.
    `testar-sem-solucao` no Makefile (etapas e chamados reprovam sem solucao + `testar-docs`).
 10. Rode `make instalar && make subir` e confira com `make conferir-momento`.
 
+O `liga.mk` grava `FAMILIA` e `MOMENTO` no `.env` do curso (alvo `liga-env`,
+chamado por `instalar`, `subir` e `restaurar-momento`) de forma idempotente -
+atualiza a linha se ja existe, acrescenta se nao, nao duplica e nao mexe nas
+outras linhas. Assim os comandos `docker compose` crus escritos nos READMEs
+(sem `make`) funcionam num shell limpo, e ao trocar de momento o `.env`
+acompanha. Se o curso tiver `.env.example`, ele pode ja trazer as linhas
+`FAMILIA=`/`MOMENTO=` vazias que o `liga-env` preenche; se nao tiver, o alvo
+cria o `.env` e acrescenta as duas linhas.
+
 ## Texto padrao da secao "Instalar" do README do curso
 
 > ## Instalar
