@@ -35,12 +35,22 @@ o checksum). Nao edite as copias dentro do curso: mude aqui e copie de novo.
 
 O `liga.mk` grava `FAMILIA` e `MOMENTO` no `.env` do curso (alvo `liga-env`,
 chamado por `instalar`, `subir` e `restaurar-momento`) de forma idempotente -
-atualiza a linha se ja existe, acrescenta se nao, nao duplica e nao mexe nas
-outras linhas. Assim os comandos `docker compose` crus escritos nos READMEs
+reescreve o `.env` sem a linha antiga e poe a nova no fim (arquivo
+temporario + `mv`, sem `sed -i`, que no Mac pede sufixo), nao duplica e nao
+mexe nas outras linhas. Assim os comandos `docker compose` crus escritos nos READMEs
 (sem `make`) funcionam num shell limpo, e ao trocar de momento o `.env`
 acompanha. Se o curso tiver `.env.example`, ele pode ja trazer as linhas
 `FAMILIA=`/`MOMENTO=` vazias que o `liga-env` preenche; se nao tiver, o alvo
 cria o `.env` e acrescenta as duas linhas.
+
+O `conferir-momento` sai com erro (codigo 1 na receita) quando o banco e de
+outro momento. Se o banco responde mas nao tem a tabela `liga.momento` (base
+carregada antes da unificacao), diz "Sua base e de antes do momento: rode make
+restaurar-momento"; so quando o banco nao responde diz "Nao consegui ler o
+momento do banco. Ele esta no ar? (make subir)". Quem distingue os dois casos
+e `LIGA_CMD_BANCO_RESPONDE` (comando que sai 0 se o banco responde; o padrao
+roda `SELECT 1` no psql). Curso que troca `LIGA_CMD_MOMENTO` por outro
+banco deve trocar tambem esta variavel.
 
 ## Texto padrao da secao "Instalar" do README do curso
 

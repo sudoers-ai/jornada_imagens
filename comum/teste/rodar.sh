@@ -109,6 +109,52 @@ printf '{\n  "abertos": {},\n  "resolvidos": {},\n  "dicas": {}\n}\n' > .cenario
 make atualizar DC=true >/dev/null 2>&1 && grep -q '^FAMILIA=2027.2' .liga.lock && ok "atualizar troca sem chamado aberto" || nao "atualizar nao trocou"
 cd - >/dev/null
 
+cd "$tmp/curso"
+# --- G8a: liga-env portatil (sem sed -i; BSD sed do Mac exige sufixo no -i) ---
+fake="$tmp/bsd"; mkdir -p "$fake"
+real_sed="$(command -v sed)"
+cat > "$fake/sed" <<SH
+#!/bin/sh
+# imita o BSD sed: "-i" sem sufixo engole o script como sufixo e quebra
+for a in "\$@"; do
+  case "\$a" in
+    -i|--in-place) echo "sed: 1: invalid command code (imitando BSD: -i sem sufixo)" >&2; exit 1;;
+  esac
+done
+exec "$real_sed" "\$@"
+SH
+chmod +x "$fake/sed"
+rm -f .env .env.example
+printf 'OUTRA=valor\nFAMILIA=velho\nMAIS=x\n' > .env
+bsd_ok=1
+for i in 1 2 3; do PATH="$fake:$PATH" make --no-print-directory liga-env >/dev/null 2>&1 || bsd_ok=0; done
+[ "$bsd_ok" -eq 1 ] && ok "liga-env roda 3 vezes com sed estilo BSD, sem erro" || nao "liga-env quebrou com sed estilo BSD (sed -i sem sufixo)"
+[ "$(grep -c '^FAMILIA=' .env)" -eq 1 ] && [ "$(grep -c '^MOMENTO=' .env)" -eq 1 ] && grep -q '^FAMILIA=2027.2$' .env && grep -q '^MOMENTO=v1-padrao-2026-09$' .env \
+  && ok "liga-env (3 vezes) atualiza sem duplicar" || nao "liga-env duplicou ou nao atualizou"
+grep -q '^OUTRA=valor$' .env && grep -q '^MAIS=x$' .env && ok "liga-env preserva as outras linhas" || nao "liga-env perdeu linhas do .env"
+ls .env.liga.* >/dev/null 2>&1 && nao "liga-env deixou arquivo temporario" || ok "liga-env nao deixa arquivo temporario"
+: > .env
+PATH="$fake:$PATH" make --no-print-directory liga-env >/dev/null 2>&1 && grep -q '^FAMILIA=2027.2$' .env && ok "liga-env funciona com .env vazio" || nao "liga-env falhou com .env vazio"
+rm -f .env
+
+# --- G8b: conferir-momento (banco simulado por comandos; sem Docker) ---
+cm="$tmp/cm"; mkdir -p "$cm"; cp "$COMUM/liga.mk" "$cm/"
+printf 'FAMILIA=2027.1\nMOMENTO=v1-padrao-2026-09\n' > "$cm/liga.versao"
+printf 'include liga.mk\n' > "$cm/Makefile"
+cd "$cm"
+rc=0; s="$(make --no-print-directory conferir-momento LIGA_CMD_MOMENTO='echo v1-padrao-2026-09' 2>&1)" || rc=$?
+{ [ $rc -eq 0 ] && printf '%s' "$s" | grep -q "OK banco confere"; } && ok "conferir-momento aprova quando bate" || nao "conferir-momento: caso que bate (rc=$rc)"
+rc=0; s="$(make --no-print-directory conferir-momento LIGA_CMD_MOMENTO='echo v0-outro' 2>&1)" || rc=$?
+{ [ $rc -ne 0 ] && printf '%s' "$s" | grep -q "Este banco e do momento v0-outro, o curso esta no v1-padrao-2026-09" && printf '%s' "$s" | grep -q "Error 1"; } \
+    && ok "conferir-momento com momento divergente sai com erro" || nao "conferir-momento divergente deveria sair 1 (rc=$rc)"
+rc=0; s="$(make --no-print-directory conferir-momento LIGA_CMD_MOMENTO=false LIGA_CMD_BANCO_RESPONDE=true 2>&1)" || rc=$?
+{ [ $rc -ne 0 ] && printf '%s' "$s" | grep -q "Sua base e de antes do momento: rode make restaurar-momento" && ! printf '%s' "$s" | grep -q "Ele esta no ar"; } \
+    && ok "banco no ar sem a tabela liga.momento: mensagem nova, sai com erro" || nao "banco sem a tabela deveria dar a mensagem nova (rc=$rc)"
+rc=0; s="$(make --no-print-directory conferir-momento LIGA_CMD_MOMENTO=false LIGA_CMD_BANCO_RESPONDE=false 2>&1)" || rc=$?
+{ [ $rc -ne 0 ] && printf '%s' "$s" | grep -q "Nao consegui ler o momento do banco. Ele esta no ar? (make subir)" && ! printf '%s' "$s" | grep -q "antes do momento"; } \
+    && ok "banco fora do ar: mantem a mensagem antiga, sai com erro" || nao "banco fora do ar deveria manter a mensagem antiga (rc=$rc)"
+cd "$tmp"
+
 echo "== 4. Docker (busybox): restaurar e conferir momento =="
 if ! docker info >/dev/null 2>&1; then
   echo "  (pulado: Docker indisponivel)"
