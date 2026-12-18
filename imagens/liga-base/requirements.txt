@@ -1,0 +1,33 @@
+# Bibliotecas da imagem base da Liga Sudoers.
+# Versoes travadas iguais as dos cursos que ja usam o gerador canonico
+# (governanca, ds_eda, ds_estatistica, ds_escala, spark, ml, mlops,
+# modelagem, modelagem_ds): a semente 42 gera o mesmo universo em todos.
+
+# dados
+pandas==2.2.3
+numpy==2.1.3
+pyarrow==21.0.0
+duckdb==1.1.3
+Faker==33.1.0
+
+# banco
+psycopg2-binary==2.9.10
+SQLAlchemy==2.0.36
+PyYAML==6.0.2
+
+# coleta e web
+requests==2.32.3
+beautifulsoup4==4.12.3
+httpx==0.28.1
+
+# nuvem e fila
+boto3==1.35.76
+confluent-kafka==2.6.1
+
+# servicos
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+pydantic==2.14.4
+
+# testes
+pytest==9.2.0
