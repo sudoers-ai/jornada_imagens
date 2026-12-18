@@ -24,6 +24,10 @@ on:
         description: "Publicar SO esta imagem (ex. liga-spark) na tag de ciclo, sem as outras. Vazio = todas. So com etiqueta vazia."
         type: string
         default: ""
+      momento:
+        description: "Publicar SO este momento (ex. v1-pequena-2026-03) em liga-dados. Vazio = todos os momentos presentes. Use com imagem=liga-dados."
+        type: string
+        default: ""
       spark_medir:
         description: "Medir a liga-spark nas duas versoes (3.5.x e 4.x): tamanho e tempo de build, em etiquetas de ensaio separadas"
         type: boolean
@@ -55,6 +59,7 @@ jobs:
       ensaio: ${{ steps.calc.outputs.ensaio }}
       tem_base: ${{ steps.calc.outputs.tem_base }}
       imagem: ${{ steps.calc.outputs.imagem }}
+      momento: ${{ steps.calc.outputs.momento }}
     steps:
       - uses: actions/checkout@v4
       - id: calc
@@ -68,10 +73,12 @@ jobs:
           etiqueta=""
           spark_medir="false"
           imagem=""
+          momento=""
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             etiqueta="${{ inputs.etiqueta }}"
             spark_medir="${{ inputs.spark_medir }}"
             imagem="${{ inputs.imagem }}"
+            momento="${{ inputs.momento }}"
           fi
 
           # ENSAIO = disparo a mao com etiqueta preenchida; nao gasta a tag de ciclo.
@@ -123,6 +130,7 @@ jobs:
             echo "build_spark=$build_spark"
             echo "plataformas=$plataformas"
             echo "imagem=$imagem"
+            echo "momento=$momento"
           } >> "$GITHUB_OUTPUT"
 
           if [ -n "$imagem" ] && [ "$ensaio" = "true" ]; then
@@ -364,8 +372,8 @@ jobs:
             dir="$1"; versao="$2"
             ref="ghcr.io/sudoers-ai/liga-dados:$versao"
             if docker manifest inspect "$ref" >/dev/null 2>&1; then
-              echo "::error::$ref ja existe; um momento publicado nunca muda"
-              exit 1
+              echo "::notice::$ref ja existe; pulando (um momento publicado nunca muda)"
+              return 0
             fi
             echo "== publicando $ref (contexto $dir) =="
             docker buildx build "$dir" \
@@ -377,6 +385,21 @@ jobs:
               --tag "$ref" \
               --push
           }
+          sel="${{ needs.prep.outputs.momento }}"
+          # Disparo do Diretor com 'momento' preenchido: publica SO esse momento
+          # (pela etiqueta do proprio momento, ex. v1-pequena-2026-03), sem tocar
+          # nos ja publicados (a trava "ja existe" pula o que ja saiu).
+          if [ -n "$sel" ]; then
+            if [ -f "momento/$sel/Dockerfile" ]; then
+              publicar_um "momento/$sel" "$sel"
+            elif [ -f momento/Dockerfile ] && [ "$(grep -m1 'org.opencontainers.image.version=' momento/Dockerfile | sed 's/.*version=//' | tr -d '[:space:]\"')" = "$sel" ]; then
+              publicar_um momento "$sel"
+            else
+              echo "::error::momento '$sel' nao encontrado (nem momento/$sel/Dockerfile nem o momento/Dockerfile e esse)"
+              exit 1
+            fi
+            exit 0
+          fi
           achou=0
           # Layout atual: um Dockerfile em momento/ (contexto momento/); os dados
           # ficam puros em momento/<versao>/ porque a sentinela do momento confere

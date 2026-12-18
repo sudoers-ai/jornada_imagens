@@ -20,19 +20,28 @@ semente 42; a "pessoa 1" e a mesma em todos). Cada extensao parte do nucleo
 ## Como o congelamento funciona
 
 O FORMATO e a MECANICA do congelamento (um CSV por tabela na ordem da chave,
-o `MOMENTO.json` com sha256, a imagem `liga-dados:<momento>` sobre o busybox)
-sao do executor do primeiro momento (`v1-padrao-2026-09`). Quando aquele
-script estiver pronto, ele congela tambem estes momentos a partir das
-extensoes acima - a parte comum nao muda.
+no mesmo texto do `COPY ... WITH (FORMAT csv)`, o `MOMENTO.json` com sha256, a
+imagem `liga-dados:<momento>` sobre o busybox) sao do primeiro momento
+(`v1-padrao-2026-09`, em `momento/congelar/congelar.py`). O congelamento destas
+extensoes REUSA essa parte comum: `congelar_ext.py` importa as mesmas funcoes
+de `congelar.py` e so troca o CONTEUDO (recorte/acrescimo/serie). Cada momento
+ja esta congelado na sua pasta `momento/<momento>/` com `MOMENTO.json`,
+sentinela de bytes (`tests/<momento>.sha256`), `Dockerfile` e `Makefile`.
 
-Enquanto isso, `provar.py` congela do mesmo jeito descrito no contrato e PROVA,
-sem Docker, o que uma extensao precisa garantir:
+Regenerar (deterministico, num container descartavel; sem vaga de laboratorio):
 
 ```
-# container descartavel, sem subir servico, sem vaga de laboratorio
-docker run --rm --memory=1g -v "$PWD":/ext:ro -v /tmp/saida:/saida python:3.11-slim \
-  bash -lc "cp /ext/*.py /tmp/ && pip install -q -r /ext/requirements.txt && cd /tmp && python provar.py /saida"
+./congelar_ext.sh v1-pequena-2026-03        # ou v1-crescimento-2026-12 / v1-historico-2020
 ```
+
+Construir e provar a imagem (precisa de vaga de laboratorio):
+
+```
+cd ../v1-pequena-2026-03 && make construir && make testar && make sentinela
+```
+
+`provar.py` continua como harness rapido, sem Docker, que congela do mesmo
+jeito e confere determinismo e prefixo exato de uma vez para os tres momentos.
 
 Provas (todas VERDES na medicao):
 
