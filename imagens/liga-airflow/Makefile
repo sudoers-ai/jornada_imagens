@@ -23,7 +23,7 @@ testar:
 	  -e AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=sqlite:////tmp/airflow-fumaca.db \
 	  -e AIRFLOW__CORE__EXECUTOR=SequentialExecutor \
 	  -e AIRFLOW__CORE__LOAD_EXAMPLES=False \
-	  -v $(PWD)/teste:/opt/airflow/dags:ro \
+	  -v $(CURDIR)/teste:/opt/airflow/dags:ro \
 	  $(REF) bash -lc 'airflow db migrate && airflow dags list' | grep -q exemplo_liga
 	@echo "==> OK: prova de fumaca passou"
 
