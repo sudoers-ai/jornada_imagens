@@ -1,9 +1,11 @@
-IMG := ghcr.io/sudoers-ai/liga-base:2027.1
+IMAGEM := ghcr.io/sudoers-ai/liga-base
+TAG    := 2027.1
+IMG    := $(IMAGEM):$(TAG)
 
 .PHONY: construir testar tamanho
 
 construir:
-	docker build -t $(IMG) .
+	docker build --build-arg FAMILIA=$(TAG) -t $(IMG) .
 
 testar:
 	@echo ">> prova de fumaca (versoes, importacoes, ferramentas, mc, md5 do gerador)"
