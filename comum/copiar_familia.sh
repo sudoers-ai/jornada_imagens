@@ -31,6 +31,7 @@ destino_familia="$curso/ferramentas/familia"
 mkdir -p "$destino_familia"
 cp "$COMUM/liga.mk"           "$curso/liga.mk"
 cp "$COMUM/checar_familia.py" "$curso/checar_familia.py"
+cp "$COMUM/gerar_videos.py"   "$curso/gerar_videos.py"
 cp "$COMUM/terceiros.txt"     "$curso/terceiros.txt"
 
 # 2) a copia fiel dos Dockerfiles da familia
@@ -51,14 +52,21 @@ else
   done
 fi
 
-# 3) os checksums (liga.mk, checar_familia.py e cada Dockerfile), caminhos
-#    relativos a pasta do curso
+# 2b) os catalogos de video do canal (copia fiel para a prova nao depender
+#      desta maquina); o videos.yml do curso aponta para ca
+if [ -d "$COMUM/videos" ]; then
+  mkdir -p "$destino_familia/videos"
+  cp "$COMUM/videos/"*.tsv "$destino_familia/videos/" 2>/dev/null || true
+fi
+
+# 3) os checksums (liga.mk, checar_familia.py, gerar_videos.py, cada Dockerfile
+#    e cada catalogo de video), caminhos relativos a pasta do curso
 checks="$destino_familia/CHECKSUMS.txt"
 {
-  echo "# sha256 das pecas comuns e da copia fiel dos Dockerfiles - nao editar"
+  echo "# sha256 das pecas comuns e da copia fiel - nao editar"
   cd "$curso"
-  sha256sum liga.mk checar_familia.py
-  find ferramentas/familia -name Dockerfile | sort | xargs -r sha256sum
+  sha256sum liga.mk checar_familia.py gerar_videos.py
+  find ferramentas/familia \( -name Dockerfile -o -name '*.tsv' \) | sort | xargs -r sha256sum
 } > "$checks"
 
 n_df="$(find "$destino_familia" -name Dockerfile | wc -l | tr -d ' ')"

@@ -24,6 +24,9 @@ nao() { echo "  X   $1"; falhas=$((falhas + 1)); }
 echo "== 1. testes de unidade da sentinela =="
 python3 -m unittest -v "$(dirname "$0")/test_checar_familia.py" 2>&1 | tail -3 || nao "unittest"
 
+echo "== 1b. testes de unidade do gerador de videos =="
+python3 -m unittest -v "$(dirname "$0")/test_gerar_videos.py" 2>&1 | tail -3 || nao "unittest gerar_videos"
+
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"; docker compose -p '"$PREFIXO"' down -v >/dev/null 2>&1 || true' EXIT
 

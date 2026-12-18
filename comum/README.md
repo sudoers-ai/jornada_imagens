@@ -5,6 +5,8 @@ o checksum). Nao edite as copias dentro do curso: mude aqui e copie de novo.
 
 - `liga.mk` - alvos de familia e momento para o Makefile do curso
 - `checar_familia.py` - sentinela que o `testar-docs` do curso chama
+- `gerar_videos.py` - monta as secoes de video do curso a partir do `videos.yml`
+- `videos/` - copia fiel dos catalogos de video do canal (um `.tsv` por canal)
 - `copiar_familia.sh` - leva as pecas e os Dockerfiles para um curso
 - `provas-publico.yml` - modelo do `.github/workflows/provas.yml`
 - `terceiros.txt` - imagens de terceiros aceitas (ate existir o lock)
@@ -23,7 +25,8 @@ o checksum). Nao edite as copias dentro do curso: mude aqui e copie de novo.
 6. Acrescente `.liga.lock` ao `.gitignore` do curso.
 7. Se algum servico precisa de `build:` local de proposito (exercicio),
    liste o nome do servico em `ferramentas/familia_excecoes.txt`.
-8. No `testar-docs`, chame `python3 checar_familia.py`.
+8. No `testar-docs`, chame `python3 checar_familia.py` e `make conferir-videos`
+   (o alvo `conferir-videos` vem do `liga.mk`; sem `videos.yml` ele e um no-op).
 9. Copie `provas-publico.yml` para `.github/workflows/provas.yml` e implemente
    `testar-sem-solucao` no Makefile (etapas e chamados reprovam sem solucao + `testar-docs`).
 10. Rode `make instalar && make subir` e confira com `make conferir-momento`.
@@ -43,3 +46,65 @@ o checksum). Nao edite as copias dentro do curso: mude aqui e copie de novo.
 > Dica: se um dia aparecer "ha versao nova", e porque a Jornada melhorou as
 > ferramentas. Enquanto voce estiver no meio de um desafio, nada muda. Quando
 > quiser atualizar, feche os desafios abertos e rode `make atualizar`.
+
+## Videos por etapa e cortes de apoio (parametrizavel)
+
+O mapa de videos de um curso fica num `videos.yml` na raiz do curso (so ids; os
+titulos vem sempre do catalogo, verbatim - nunca se inventa id nem titulo). O
+`gerar_videos.py` le o `videos.yml` + o catalogo do canal e reescreve, entre
+marcadores, a secao de videos de cada etapa e de cada chamado, e as secoes
+"Material de apoio" (cortes por tema) e "Para aprofundar" no README do curso.
+Trocar de curso ou de canal e so trocar o `videos.yml` e o catalogo.
+
+### O `videos.yml` (subconjunto de YAML, so a stdlib le)
+
+O runner nao instala PyYAML, entao o `gerar_videos.py` le um subconjunto simples:
+mapeamentos aninhados e listas de escalares, indentacao de 2 espacos, comentarios
+em linhas que comecam por `#`. Nada de fluxo (`[..]`, `{..}`), ancoras nem tipos.
+
+```yaml
+canal: "@TalkSudoers"            # so referencia (nao entra no link)
+catalogo: ferramentas/familia/videos/canal_2026-12-18.tsv  # o .tsv deste canal
+curso_readme: README.md
+etapas_glob: trilha/*/README.md  # ordenado; a chave N e o N-esimo arquivo
+chamados_path: cenarios/{c}/chamado.md   # {c} = a chave do chamado
+etapas:                          # etapa sem video so nao aparece aqui
+  5:
+    - kWVAAT_fgEs
+chamados:
+  j1:
+    - Hg0D4-jEIWA
+apoio:                           # cortes (origem shorts) agrupados por tema
+  O que faz um engenheiro de dados:
+    - YoMq30qhiK8
+aprofundar:                      # aulas mais longas, por tema
+  Ingestao na industria:
+    - 3pznlvdPDis
+```
+
+As chaves `etapas_glob`, `chamados_path` e `curso_readme` deixam o mesmo gerador
+servir a cursos com estrutura diferente - basta apontar para onde ficam as etapas
+e os chamados daquele curso.
+
+### O catalogo
+
+A fonte dos titulos e das origens e um `.tsv` de tres colunas (id, titulo,
+origem: `videos`, `shorts` ou `playlist:<nome>`). A familia guarda uma copia
+fiel em `comum/videos/`; o `copiar_familia.sh` a leva para
+`ferramentas/familia/videos/` no curso (com checksum), para a prova do GitHub
+nao depender de nenhuma maquina. Outro canal = outro `.tsv` + outro `videos.yml`.
+
+### Como usar
+
+```bash
+python3 gerar_videos.py            # reescreve as secoes do curso (na pasta atual)
+python3 gerar_videos.py --conferir # so confere (nao grava); 1 se algo mudou
+make conferir-videos               # o mesmo, via liga.mk (o testar-docs chama)
+```
+
+Link por origem: aula `https://www.youtube.com/watch?v=<id>`, corte
+`https://www.youtube.com/shorts/<id>`. Um corte dentro de etapa ou chamado sai
+marcado como "corte rapido". Rodar de novo com os mesmos dados nao muda nada
+(idempotente). Onde nao houver os marcadores `<!-- videos:inicio -->` /
+`<!-- videos:fim -->` (rotulos `apoio` e `aprofundar` no README do curso), a
+secao e criada no fim do arquivo.

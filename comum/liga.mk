@@ -49,7 +49,7 @@ export MOMENTO
 # nome do projeto compose (para achar o volume do banco); so e lido quando usado
 LIGA_PROJETO = $(shell $(DC) config 2>/dev/null | sed -n 's/^name: *//p' | head -1)
 
-.PHONY: instalar atualizar restaurar-momento conferir-momento liga-momento-instalado liga-aviso liga-construir
+.PHONY: instalar atualizar restaurar-momento conferir-momento liga-momento-instalado liga-aviso liga-construir conferir-videos
 
 # --- grava a trava no primeiro uso ---
 .liga.lock:
@@ -128,3 +128,13 @@ conferir-momento: ## confere se o banco carregado bate com o momento do curso
 	  eval "$$conf" || { echo "  X o banco nao bate com o momento $(MOMENTO)."; exit 1; }; \
 	fi; \
 	echo "  OK banco confere com o momento $(MOMENTO)."
+
+# --- confere as secoes de video (etapas, chamados, apoio, aprofundar) ---
+# roda o gerador em modo conferencia; so faz algo se o curso tiver videos.yml.
+# o testar-docs do curso chama este alvo. Peca comum: nao edite no curso.
+conferir-videos: ## confere que as secoes de video batem com o catalogo (so com videos.yml)
+	@if [ -f videos.yml ]; then \
+	  python3 gerar_videos.py --conferir; \
+	else \
+	  echo "  (sem videos.yml: nada a conferir)"; \
+	fi
