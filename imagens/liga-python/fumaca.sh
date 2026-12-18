@@ -12,6 +12,11 @@ ok()    { echo "ok: $1"; }
 
 echo "== prova de fumaca de $REF =="
 
+# Em CI a imagem vem do registro (o buildx --push nao carrega no daemon local),
+# entao o primeiro "docker run" teria de puxar e o aviso de pull (stderr) se
+# misturaria na saida capturada. Puxa antes; local, usa a que ja existe.
+docker image inspect "$REF" >/dev/null 2>&1 || docker pull "$REF" >/dev/null 2>&1 || falha "nao consegui obter a imagem $REF"
+
 # 1. versao exata do Python
 v=$(docker run --rm "$REF" python --version 2>&1)
 [ "$v" = "$PY_ESPERADO" ] || falha "python --version: esperado '$PY_ESPERADO', veio '$v'"
