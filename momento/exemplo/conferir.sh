@@ -42,7 +42,9 @@ universo/aneis_fraude_membros.csv|SELECT id_anel, id_pessoa FROM liga.aneis_frau
 EOF
 
 if [ "$falhou" = "0" ]; then
-  echo "MOMENTO CONFERIDO: todas as tabelas batem com ${LIGA_MOMENTO:-o momento}."
+  # o nome vem do banco: no host não existe variável com ele
+  nome=$($DC exec -T db psql -tAq -U "$U" -d "$D" -c "SELECT nome FROM liga.momento LIMIT 1" </dev/null)
+  echo "MOMENTO CONFERIDO: todas as tabelas batem com ${nome:-o momento}."
 else
   echo "MOMENTO DIVERGENTE: restaure com 'make restaurar-momento'."
 fi
