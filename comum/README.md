@@ -209,6 +209,14 @@ devolve 403 a clientes automaticos); a prova e o id estar no catalogo.
 
 ### Desafio Bilingue
 
+**O convite esta desligado** (`BILINGUE_ABERTA = False` no `gerar_videos.py`): a
+insignia Bilingue aparece como "Em breve" no app e no site, entao nenhum curso
+convida para ela. Com a chave desligada o gerador nao escreve o convite nem os links
+do desafio (e remove os que ja estavam); os ids do `videos.yml` ficam e continuam
+sendo conferidos. No dia em que a insignia abrir: ligue o `BILINGUE_ABERTA` do app,
+mude a chave para `True` aqui (e o teste `test_vem_desligada`), copie a familia
+para os cursos e rode o gerador. O que segue vale com a chave ligada.
+
 A chave `desafio_bilingue` do `videos.yml` lista ids de artigo **em ingles**. O
 gerador poe, no fim da secao "Para aprofundar" do README do curso (criada se o
 curso nao tiver aprofundar), o convite do desafio e o link de cada artigo
