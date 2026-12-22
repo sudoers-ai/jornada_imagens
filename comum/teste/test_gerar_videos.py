@@ -6,6 +6,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 COMUM = os.path.dirname(AQUI)
@@ -418,15 +419,24 @@ DESAFIO_TEXTO = ("🇬🇧 Desafio Bilíngue: leia este artigo em inglês e conv
                  "em inglês, para ganhar a insígnia Bilíngue.")
 
 
-class TestDesafioBilingue(Base):
+class BaseDesafio(Base):
+    aberta = True
+
     def setUp(self):
         super().setUp()
         self._escrever("videos/medium.tsv", MEDIUM_DESAFIO)
+        chave = mock.patch.object(gv, "BILINGUE_ABERTA", self.aberta)
+        chave.start()
+        self.addCleanup(chave.stop)
 
     def _yml(self, ids, base=VIDEOS_YML, extra=""):
         return (base.replace("catalogo: videos/cat.tsv\n",
                              "catalogo: videos/cat.tsv\ncatalogo_medium: videos/medium.tsv\n")
                 + extra + "desafio_bilingue:\n" + "".join("  - %s\n" % i for i in ids))
+
+
+class TestDesafioBilingue(BaseDesafio):
+    """Insignia aberta: o convite sai."""
 
     def test_bloco_dentro_do_para_aprofundar_com_texto_exato_e_link(self):
         self._escrever("videos.yml", self._yml(["0123456789ab"]))
@@ -501,6 +511,52 @@ class TestDesafioBilingue(Base):
         self.assertEqual(gv.processar(self.pasta, conferir=False), 0)
         readme = self._ler("README.md")
         self.assertLess(readme.index("Artigo Um"), readme.index(DESAFIO_TEXTO))
+
+
+class TestDesafioBilingueFechado(BaseDesafio):
+    """Insignia "Em breve": o convite nao sai, e volta quando a chave ligar."""
+    aberta = False
+
+    def test_sem_convite_nem_links_e_o_resto_da_secao_fica(self):
+        self._escrever("videos.yml", self._yml(["0123456789ab"]))
+        self.assertEqual(gv.processar(self.pasta, conferir=False), 0)
+        readme = self._ler("README.md")
+        self.assertNotIn("Bilíngue", readme)
+        self.assertNotIn("Same article", readme)
+        self.assertIn("Aula de Playlist", readme)
+        self.assertEqual(gv.processar(self.pasta, conferir=True), 0)
+
+    def test_convite_ja_gerado_sai_e_volta_quando_abrir(self):
+        self._escrever("videos.yml", self._yml(["0123456789ab"]))
+        with mock.patch.object(gv, "BILINGUE_ABERTA", True):
+            gv.processar(self.pasta, conferir=False)
+        aberto = self._ler("README.md")
+        self.assertIn(DESAFIO_TEXTO, aberto)
+        self.assertEqual(gv.processar(self.pasta, conferir=True), 1)
+        self.assertEqual(gv.processar(self.pasta, conferir=False), 0)
+        self.assertNotIn(DESAFIO_TEXTO, self._ler("README.md"))
+        with mock.patch.object(gv, "BILINGUE_ABERTA", True):
+            gv.processar(self.pasta, conferir=False)
+        self.assertEqual(self._ler("README.md"), aberto)
+
+    def test_secao_que_so_tinha_o_desafio_sai_inteira(self):
+        yml = self._yml(["0123456789ab"], base=VIDEOS_YML.replace("aprofundar:\n  Tema B:\n    - pl1\n", ""))
+        self._escrever("videos.yml", yml)
+        self._escrever("README.md", "# Curso\n\nintro\n")
+        self.assertEqual(gv.processar(self.pasta, conferir=False), 0)
+        readme = self._ler("README.md")
+        self.assertNotIn("Para aprofundar", readme)
+        self.assertNotIn("videos:inicio aprofundar", readme)
+
+    def test_ids_do_desafio_continuam_conferidos(self):
+        for aid in ("000000000000", "7c64a1560619"):
+            self._escrever("videos.yml", self._yml([aid]))
+            self.assertEqual(gv.processar(self.pasta, conferir=True), 1, aid)
+
+
+class TestChaveBilingue(unittest.TestCase):
+    def test_vem_desligada(self):
+        self.assertIs(gv.BILINGUE_ABERTA, False)
 
 
 class TestRegiaoOrfa(Base):
